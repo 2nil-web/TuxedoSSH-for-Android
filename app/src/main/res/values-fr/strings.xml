@@ -109,8 +109,6 @@
     <string name="state_connecting">Connexion…</string>
     <string name="state_connected">Connecté</string>
     <string name="state_closed">Déconnecté</string>
-    <string name="tab_interpreted">Interprété</string>
-    <string name="tab_raw">Brut</string>
     <string name="restart_title">Relancer la connexion ?</string>
     <string name="restart_message">La session en cours sera fermée (les programmes qui s\'y exécutent seront interrompus), puis une nouvelle session démarrera depuis le début.</string>
     <string name="restart_button">Relancer</string>
@@ -145,7 +143,6 @@
     <string name="core_invalid_title">Bloc JSON invalide</string>
     <string name="core_must_be_object">le bloc doit être un objet JSON</string>
     <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
-    <string name="action_debug_connect">Debugger la connexion</string>
     <string name="action_debug_mode">Mode debug</string>
     <string name="action_normal_mode">Mode normal</string>
     <string name="language_section">Langue</string>

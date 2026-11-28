@@ -99,21 +99,15 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
      */
     private var lastSecret: String = ""
 
-    /** Connexion demandée en mode debug : on démarre sur l'onglet Brut, comme le bouton « Debug connection » du PC. */
-    private var debugLaunch: Boolean = false
-
-    /** Vrai si la session affichée a été lancée via « Debug connection ». */
-    val isDebugLaunch: Boolean get() = debugLaunch
-
     init {
         publishShortcuts()
     }
 
     // ------------------------------------------------------------------ connexion
 
-    fun connect(profile: Profile, secret: String, debug: Boolean = false) {
+    fun connect(profile: Profile, secret: String) {
         if (conn is ConnState.Connecting || conn is ConnState.Connected) return
-        startConnection(profile, secret, debug)
+        startConnection(profile, secret)
     }
 
     /**
@@ -124,15 +118,13 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     fun restart(secret: String? = null) {
         val p = activeProfile ?: return
         if (conn is ConnState.Idle) return
-        startConnection(p, secret ?: lastSecret, debugLaunch)
+        startConnection(p, secret ?: lastSecret)
     }
 
-    private fun startConnection(profile: Profile, secret: String, debug: Boolean = false) {
+    private fun startConnection(profile: Profile, secret: String) {
         cleanup()
 
         lastSecret = secret
-        debugLaunch = debug
-        // Une connexion de débogage doit rester sur Brut : ne pas revenir sur Interprété quand un bloc JSON arrive.
         activeProfile = profile
         values.clear()
         ui = UiSnapshot.EMPTY
@@ -141,7 +133,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val s = settings
         val m = SessionModel(
             timeoutMs = s.autoSwitchSeconds * 1000L,
-            returnOnJson = s.returnOnJson && !debug,
+            returnOnJson = s.returnOnJson,
             text = CoreText(
                 blockTooLarge = { n -> str(R.string.core_block_too_large, n) },
                 invalidBlockLog = { d -> str(R.string.core_invalid_log, d) },
@@ -152,7 +144,6 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val box = Channel<String>(Channel.UNLIMITED)
         model = m
         outbox = box
-        if (debug) m.selectTab(ViewTab.RAW)
 
         job = viewModelScope.launch(Dispatchers.IO) {
             var t: SshTransport? = null
@@ -181,8 +172,6 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 ensureActive()
                 established = true
                 m.onConnected()
-                // En mode debug, on garde l'onglet Brut affiché après la connexion (le PC fait de même).
-                if (debugLaunch) m.selectTab(ViewTab.RAW)
                 conn = ConnState.Connected
                 ui = m.snapshot()
 
@@ -250,7 +239,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     fun reconnect(secret: String? = null) {
         val p = activeProfile ?: return
         if (conn !is ConnState.Closed) return
-        connect(p, secret ?: lastSecret, debug = debugLaunch)
+        connect(p, secret ?: lastSecret)
     }
 
     /**
@@ -278,7 +267,6 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     fun disconnect() {
         cleanup()
         lastSecret = ""
-        debugLaunch = false
         conn = ConnState.Idle
         activeProfile = null
         ui = UiSnapshot.EMPTY

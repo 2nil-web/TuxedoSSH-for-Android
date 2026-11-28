@@ -109,8 +109,6 @@
     <string name="state_connecting">A ligar…</string>
     <string name="state_connected">Ligado</string>
     <string name="state_closed">Desligado</string>
-    <string name="tab_interpreted">Interpretado</string>
-    <string name="tab_raw">Bruto</string>
     <string name="restart_title">Reiniciar a ligação?</string>
     <string name="restart_message">A sessão atual será fechada (os programas nela em execução serão interrompidos), depois uma nova sessão começará desde o início.</string>
     <string name="restart_button">Reiniciar</string>
@@ -153,7 +151,6 @@ Compare-a com a do servidor (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub).</strin
     <string name="core_invalid_title">Bloco JSON inválido</string>
     <string name="core_must_be_object">o bloco deve ser um objeto JSON</string>
     <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
-    <string name="action_debug_connect">Ligar em modo de depuração</string>
     <string name="action_debug_mode">Modo de depuração</string>
     <string name="action_normal_mode">Modo normal</string>
     <string name="language_section">Idioma</string>

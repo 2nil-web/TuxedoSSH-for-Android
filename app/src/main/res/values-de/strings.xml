@@ -109,8 +109,6 @@
     <string name="state_connecting">Verbindung wird hergestellt…</string>
     <string name="state_connected">Verbunden</string>
     <string name="state_closed">Getrennt</string>
-    <string name="tab_interpreted">Interpretiert</string>
-    <string name="tab_raw">Roh</string>
     <string name="restart_title">Verbindung neu starten?</string>
     <string name="restart_message">Die aktuelle Sitzung wird geschlossen (laufende Programme werden unterbrochen), dann beginnt eine neue Sitzung von vorn.</string>
     <string name="restart_button">Neu starten</string>
@@ -153,7 +151,6 @@ Vergleichen Sie ihn mit dem des Servers (ssh-keygen -lf /etc/ssh/ssh_host_*_key.
     <string name="core_invalid_title">Ungültiger JSON-Block</string>
     <string name="core_must_be_object">der Block muss ein JSON-Objekt sein</string>
     <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
-    <string name="action_debug_connect">Debug-Verbindung</string>
     <string name="action_debug_mode">Debug-Modus</string>
     <string name="action_normal_mode">Normaler Modus</string>
     <string name="language_section">Sprache</string>

@@ -109,8 +109,6 @@
     <string name="state_connecting">Conectando…</string>
     <string name="state_connected">Conectado</string>
     <string name="state_closed">Desconectado</string>
-    <string name="tab_interpreted">Interpretado</string>
-    <string name="tab_raw">Sin procesar</string>
     <string name="restart_title">¿Reiniciar la conexión?</string>
     <string name="restart_message">La sesión actual se cerrará (los programas que se ejecutan en ella se interrumpirán) y comenzará una nueva sesión desde el principio.</string>
     <string name="restart_button">Reiniciar</string>
@@ -145,7 +143,6 @@
     <string name="core_invalid_title">Bloque JSON no válido</string>
     <string name="core_must_be_object">el bloque debe ser un objeto JSON</string>
     <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
-    <string name="action_debug_connect">Conectar en modo depuración</string>
     <string name="action_debug_mode">Modo depuración</string>
     <string name="action_normal_mode">Modo normal</string>
     <string name="language_section">Idioma</string>

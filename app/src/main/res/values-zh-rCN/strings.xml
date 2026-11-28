@@ -109,8 +109,6 @@
     <string name="state_connecting">正在连接…</string>
     <string name="state_connected">已连接</string>
     <string name="state_closed">已断开</string>
-    <string name="tab_interpreted">已解析</string>
-    <string name="tab_raw">原始</string>
     <string name="restart_title">重新启动连接？</string>
     <string name="restart_message">当前会话将被关闭（其中运行的程序会中断），然后新会话从头开始。</string>
     <string name="restart_button">重新启动</string>
@@ -153,7 +151,6 @@
     <string name="core_invalid_title">无效 JSON 块</string>
     <string name="core_must_be_object">块必须是 JSON 对象</string>
     <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
-    <string name="action_debug_connect">以调试模式连接</string>
     <string name="action_debug_mode">调试模式</string>
     <string name="action_normal_mode">普通模式</string>
     <string name="language_section">语言</string>

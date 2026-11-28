@@ -109,8 +109,6 @@
     <string name="state_connecting">جارٍ الاتصال…</string>
     <string name="state_connected">متصل</string>
     <string name="state_closed">غير متصل</string>
-    <string name="tab_interpreted">مُفسَّرة</string>
-    <string name="tab_raw">خام</string>
     <string name="restart_title">إعادة تشغيل الاتصال؟</string>
     <string name="restart_message">ستُغلق الجلسة الحالية (ستُقاطع البرامج التي تعمل فيها)، ثم تبدأ جلسة جديدة من البداية.</string>
     <string name="restart_button">إعادة تشغيل</string>
@@ -153,7 +151,6 @@
     <string name="core_invalid_title">كتلة JSON غير صالحة</string>
     <string name="core_must_be_object">يجب أن تكون الكتلة كائن JSON</string>
     <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
-    <string name="action_debug_connect">اتصال في وضع التشخيص</string>
     <string name="action_debug_mode">وضع التشخيص</string>
     <string name="action_normal_mode">الوضع العادي</string>
     <string name="language_section">اللغة</string>

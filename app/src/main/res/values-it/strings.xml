@@ -109,8 +109,6 @@
     <string name="state_connecting">Connessione…</string>
     <string name="state_connected">Connesso</string>
     <string name="state_closed">Disconnesso</string>
-    <string name="tab_interpreted">Interpretato</string>
-    <string name="tab_raw">Grezzo</string>
     <string name="restart_title">Riavviare la connessione?</string>
     <string name="restart_message">La sessione corrente verrà chiusa (i programmi in esecuzione saranno interrotti), poi una nuova sessione inizierà da capo.</string>
     <string name="restart_button">Riavvia</string>
@@ -153,7 +151,6 @@ Confrontatela con quella del server (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub)
     <string name="core_invalid_title">Blocco JSON non valido</string>
     <string name="core_must_be_object">il blocco deve essere un oggetto JSON</string>
     <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
-    <string name="action_debug_connect">Connessione di debug</string>
     <string name="action_debug_mode">Modalità debug</string>
     <string name="action_normal_mode">Modalità normale</string>
     <string name="language_section">Lingua</string>

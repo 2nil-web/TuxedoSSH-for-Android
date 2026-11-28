@@ -89,13 +89,9 @@ import org.tuxssh.data.Profile
 // Liste des connexions
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Connexion en attente du secret, avec le mode de lancement choisi (normal ou debug). */
-private data class PendingConnect(val profile: Profile, val debug: Boolean)
-
 /** Ce qu'on peut faire d'une connexion de la liste ; partagé par tous les modes d'affichage. */
 private class ProfileActions(
     val connect: (Profile) -> Unit,
-    val debug: (Profile) -> Unit,
     val edit: (Profile) -> Unit,
     val duplicate: (Profile) -> Unit,
     val delete: (Profile) -> Unit,
@@ -117,7 +113,7 @@ fun ProfilesScreen(
     onEdit: (Profile) -> Unit,
     onSettings: () -> Unit,
 ) {
-    var asking by remember { mutableStateOf<PendingConnect?>(null) }
+    var asking by remember { mutableStateOf<Profile?>(null) }
     var deleting by remember { mutableStateOf<Profile?>(null) }
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -125,8 +121,7 @@ fun ProfilesScreen(
 
     val actions = ProfileActions(
         // Pas de question inutile : clé non protégée => connexion directe.
-        connect = { p -> if (vm.needsSecret(p)) asking = PendingConnect(p, false) else vm.connect(p, "") },
-        debug = { p -> if (vm.needsSecret(p)) asking = PendingConnect(p, true) else vm.connect(p, "", debug = true) },
+        connect = { p -> if (vm.needsSecret(p)) asking = p else vm.connect(p, "") },
         edit = onEdit,
         duplicate = { p -> vm.duplicateProfile(p) },
         delete = { p -> deleting = p },
@@ -202,14 +197,13 @@ fun ProfilesScreen(
         }
     }
 
-    asking?.let { pending ->
-        val p = pending.profile
+    asking?.let { p ->
         SecretDialog(
             title = p.displayName(),
             label = stringResource(if (p.useKey) R.string.secret_key_passphrase else R.string.secret_password),
             initial = "",
-            confirmText = stringResource(if (pending.debug) R.string.action_debug_connect else R.string.action_connect),
-            onConfirm = { asking = null; vm.connect(p, it, debug = pending.debug) },
+            confirmText = stringResource(R.string.action_connect),
+            onConfirm = { asking = null; vm.connect(p, it) },
             onDismiss = { asking = null },
         )
     }
@@ -261,12 +255,11 @@ fun SecretDialog(
     )
 }
 
-/** Menu d'une connexion : Se connecter, Connexion debug, Modifier, Dupliquer, Raccourci, Supprimer. */
+/** Menu d'une connexion : Se connecter, Modifier, Dupliquer, Raccourci, Supprimer. */
 @Composable
 private fun ProfileMenu(expanded: Boolean, onDismiss: () -> Unit, p: Profile, a: ProfileActions) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(text = { Text(stringResource(R.string.action_connect)) }, onClick = { onDismiss(); a.connect(p) })
-        DropdownMenuItem(text = { Text(stringResource(R.string.action_debug_connect)) }, onClick = { onDismiss(); a.debug(p) })
         DropdownMenuItem(text = { Text(stringResource(R.string.action_edit)) }, onClick = { onDismiss(); a.edit(p) })
         DropdownMenuItem(text = { Text(stringResource(R.string.action_duplicate)) }, onClick = { onDismiss(); a.duplicate(p) })
         DropdownMenuItem(text = { Text(stringResource(R.string.action_create_shortcut)) }, onClick = { onDismiss(); a.shortcut(p) })
