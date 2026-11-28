@@ -1,0 +1,125 @@
+package org.sshmask.core
+
+/** Événement produit par [StreamParser]. */
+sealed class StreamEvent {
+    /** Texte de terminal ordinaire (avec d'éventuelles séquences ANSI). */
+    data class Text(val text: String) : StreamEvent()
+
+    /** Contenu d'un bloc JSON (non encore analysé). */
+    data class Block(val json: String) : StreamEvent()
+
+    /** Bloc abandonné car dépassant la taille maximale. */
+    data class Overflow(val size: Int) : StreamEvent()
+}
+
+/**
+ * Sépare le flux de sortie d'une session SSH en texte de terminal et en blocs JSON.
+ *
+ * Un bloc JSON est encadré par une séquence OSC dédiée :
+ *
+ *     ESC ] 7770 ; <json> BEL            (terminateur BEL, 0x07)
+ *     ESC ] 7770 ; <json> ESC \          (terminateur ST)
+ *
+ * Tout le reste (y compris les autres séquences OSC, comme le titre de fenêtre) est rendu tel quel
+ * en [StreamEvent.Text]. L'analyseur tolère un découpage quelconque du flux en morceaux.
+ */
+class StreamParser(private val maxPayload: Int = 1 shl 20) {
+
+    private enum class St { NORMAL, HEAD, PAYLOAD, PAYLOAD_ESC }
+
+    private val prefix = "\u001b]7770;"
+    private var state = St.NORMAL
+    private val head = StringBuilder()
+    private val payload = StringBuilder()
+    private val text = StringBuilder()
+    private var payloadLen = 0
+    private var overflow = false
+
+    fun feed(chunk: String): List<StreamEvent> {
+        val out = ArrayList<StreamEvent>()
+        for (c in chunk) step(c, out)
+        flushText(out)
+        return out
+    }
+
+    private fun step(c: Char, out: MutableList<StreamEvent>) {
+        when (state) {
+            St.NORMAL ->
+                if (c == ESC) {
+                    head.setLength(0)
+                    head.append(c)
+                    state = St.HEAD
+                } else {
+                    text.append(c)
+                }
+
+            St.HEAD -> {
+                val idx = head.length
+                if (idx < prefix.length && c == prefix[idx]) {
+                    head.append(c)
+                    if (head.length == prefix.length) {
+                        head.setLength(0)
+                        flushText(out)
+                        payload.setLength(0)
+                        payloadLen = 0
+                        overflow = false
+                        state = St.PAYLOAD
+                    }
+                } else {
+                    // Ce n'est pas notre séquence : on la restitue comme texte et on retraite ce caractère.
+                    text.append(head)
+                    head.setLength(0)
+                    state = St.NORMAL
+                    step(c, out)
+                }
+            }
+
+            St.PAYLOAD ->
+                when (c) {
+                    BEL -> endBlock(out)
+                    ESC -> state = St.PAYLOAD_ESC
+                    else -> appendPayload(c)
+                }
+
+            St.PAYLOAD_ESC ->
+                if (c == '\\') {
+                    endBlock(out)
+                } else {
+                    appendPayload(ESC)
+                    state = St.PAYLOAD
+                    step(c, out)
+                }
+        }
+    }
+
+    private fun appendPayload(c: Char) {
+        payloadLen++
+        if (overflow) return
+        if (payload.length >= maxPayload) {
+            overflow = true
+            payload.setLength(0)
+        } else {
+            payload.append(c)
+        }
+    }
+
+    private fun endBlock(out: MutableList<StreamEvent>) {
+        out.add(if (overflow) StreamEvent.Overflow(payloadLen) else StreamEvent.Block(payload.toString()))
+        payload.setLength(0)
+        payloadLen = 0
+        overflow = false
+        state = St.NORMAL
+    }
+
+    private fun flushText(out: MutableList<StreamEvent>) {
+        if (text.isNotEmpty()) {
+            out.add(StreamEvent.Text(text.toString()))
+            text.setLength(0)
+        }
+    }
+
+    private companion object {
+        const val ESC = '\u001b'
+        const val BEL = '\u0007'
+    }
+}

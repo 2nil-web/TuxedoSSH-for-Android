@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 et moins : sauvegarde automatique (compte Google) des connexions et réglages SEULEMENT. Les clés privées
+     importées ne partent jamais dans le cloud ; la sauvegarde par fichier (Réglages) peut les inclure. -->
+<full-backup-content>
+    <include domain="sharedpref" path="sshmask.xml" />
+</full-backup-content>

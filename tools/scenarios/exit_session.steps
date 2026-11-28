@@ -1,0 +1,4 @@
+# Le serveur ordonne la sortie de la session (bloc {"v":1,"exit":"session"}) : l'application revient à la liste des connexions.
+exit_session
+? [exit] SESSION
+!fin

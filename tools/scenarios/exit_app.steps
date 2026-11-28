@@ -1,0 +1,4 @@
+# Le serveur ordonne la sortie de l'application (bloc {"v":1,"exit":"app"}) : session fermée puis application quittée.
+exit_app
+? [exit] APP
+!fin

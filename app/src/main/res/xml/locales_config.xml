@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Langues proposées dans « Langue de l'application » (Android 13+) ; les autres versions suivent la langue du système.
+     L'anglais est la langue par défaut (res/values), le français et l'espagnol ont leur dossier values-fr / values-es. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="fr" />
+    <locale android:name="es" />
+</locale-config>

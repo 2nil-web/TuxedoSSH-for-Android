@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond de l'icône adaptative : le rose clair de l'icône (SshMask.svg). Doit rester égal à BG dans tools/make_icons.sh. -->
+    <color name="ic_launcher_background">#FFCCFF</color>
+</resources>

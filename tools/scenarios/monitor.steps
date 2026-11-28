@@ -1,0 +1,18 @@
+# Scénario de monitor.* : les valeurs dépendent de la machine, on vérifie la structure et les boutons.
+refresh
+? [monitor] titre=Moniteur :
+? ProgressW(label=CPU
+? ProgressW(label=Mémoire
+? ProgressW(label=Disque /
+? [journal] titre=Journal
+? : rafraîchi
+toggle
+? (en pause)
+? : pause
+toggle
+? : reprise
+refresh
+? : rafraîchi
+stop
+? brut: [Moniteur arrêté.]
+!fin

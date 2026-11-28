@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ : sauvegarde cloud = connexions et réglages seulement (pas les clés privées) ;
+     transfert direct d'un téléphone à l'autre = tout, clés comprises. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="sshmask.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="sshmask.xml" />
+        <include domain="file" path="keys" />
+    </device-transfer>
+</data-extraction-rules>

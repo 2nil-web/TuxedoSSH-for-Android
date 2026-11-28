@@ -1,0 +1,99 @@
+# Scénario de demo_complete.* : joue toutes les pages et vérifie les résultats.
+widgets
+? text : title
+? hologramme
+? KvW(items=[(Forme liste, paires [k,v]), (Forme objet, {k,v})])
+? TextW(text=text : champ inconnu ignoré, style=muted)
+? TableW(columns=[], rows=[[table sans colonnes, ok], [autre ligne, ok]])
+b_primary
+? Clic reçu : b_primary
+b_danger
+b_nolabel
+? Clic reçu : b_nolabel
+? ButtonW(id=b_nolabel, label=b_nolabel
+close:widgets
+form
+? InputW(id=port, label=Port (clavier numérique), placeholder=, default=22, secret=false, numeric=true)
+submit|{"name":"Jean \"JP\"","secret":"abc","port":"2222","mode":"full","proto":"sftp","dry":"false","verbose":"true"}
+? name, Jean "JP")
+? secret, (3 caractères))
+? mode, full)
+? proto, sftp)
+? dry, false)
+? verbose, true)
+reset_form
+submit
+? name, sauvegarde)
+? mode, fast)
+? proto, ssh)
+? dry, true)
+? verbose, false)
+delete_default
+? Suppression confirmée (confirmation par défaut).
+delete_msg
+? message personnalisé
+close:form
+close:result
+log
+? Journal vide.
+log_add
+log_add
+? Ligne 2 ajoutée
+? [log] titre=Journal
+log_untitle
+? [log] titre=null
+? Titre retiré
+log_replace
+? Contenu remplacé
+? [log] titre=Journal
+log_add
+? Ligne 1 ajoutée
+close:log
+progress
+? Terminé
+close:progress
+limits
+raw_text
+? Texte vert gras, rouge, orange 256 couleurs
+bad_json
+? _erreur
+? invalid JSON block
+? JSON invalide envoyé : la carte d'erreur reste affichée
+st_block
+? Bloc terminé par ESC \ (ST) reçu.
+bare
+? Bloc sans « widgets »
+no_id
+? [main] titre=Écran sans id
+close:main
+oversize
+? too large
+? Bloc de 1,1 Mo envoyé
+unicode
+? japonais 日本語, émoji 😀
+ping
+? hello reçu : SshMask, protocole 1
+close:unicode
+close:limits
+icons
+? [icons] titre=Icônes icône=SVG
+? ButtonW(id=b_icon_svg, label=SVG (fichier)
+? icon=IconRef(kind=SVG, base64=true
+? ButtonW(id=b_icon_png, label=PNG (fichier)
+? icon=IconRef(kind=PNG, base64=true
+? ButtonW(id=b_icon_raw, label=SVG brut
+? icon=IconRef(kind=SVG, base64=false
+? ButtonW(id=b_icon_bad, label=Icône invalide (ignorée)
+? icon=null)
+b_icon_png
+? Clic reçu : b_icon_png
+b_icon_bad
+? Clic reçu : b_icon_bad
+icon_remove
+? [icons] titre=Icônes icône=aucune
+? Icône de la carte retirée
+close:icons
+quit
+? brut: [
+? Au revoir.
+!fin

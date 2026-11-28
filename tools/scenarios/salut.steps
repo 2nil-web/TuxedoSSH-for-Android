@@ -1,0 +1,9 @@
+# Scénario de salut.* : un champ « prénom » et deux boutons. Régression du bug « prénom toujours vide ».
+bonjour
+? Saisissez d'abord un prénom
+bonjour|{"prenom":"Denis"}
+? TextW(text=Bonjour Denis !, style=success)
+aurevoir|{"prenom":"Zoé \"Z\" \\ Æ 日本"}
+? TextW(text=Au revoir Zoé "Z" \ Æ 日本 !, style=success)
+aurevoir|{"prenom":""}
+? Saisissez d'abord un prénom

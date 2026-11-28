@@ -1,0 +1,6 @@
+# Scénario de la page « Boutons send » : le script se termine, les boutons parlent au shell.
+send
+? Boutons « send »
+!fin
+uptime
+echo (sans Entrée)

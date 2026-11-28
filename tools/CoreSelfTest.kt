@@ -1,0 +1,342 @@
+// Auto-test du cœur du protocole (sans Android). Compiler avec kotlinc avec les sources de
+// app/src/main/kotlin/org/sshmask/core/*.kt puis lancer CoreSelfTestKt.
+import org.sshmask.core.*
+
+var failures = 0
+var checks = 0
+
+fun check(name: String, cond: Boolean, detail: String = "") {
+    checks++
+    if (!cond) {
+        failures++
+        println("ÉCHEC : $name $detail")
+    }
+}
+
+fun <T> eq(name: String, actual: T, expected: T) = check(name, actual == expected, "\n   attendu : $expected\n   obtenu  : $actual")
+
+fun feedText(m: SessionModel, t: String) { val c = t.toCharArray(); m.feed(c, c.size) }
+
+fun feedAll(p: StreamParser, chunks: List<String>): List<StreamEvent> = chunks.flatMap { p.feed(it) }
+
+/** Fusionne les Text consécutifs (le découpage en morceaux peut fragmenter le texte). */
+fun merged(ev: List<StreamEvent>): List<StreamEvent> {
+    val out = ArrayList<StreamEvent>()
+    for (e in ev) {
+        val last = out.lastOrNull()
+        if (e is StreamEvent.Text && last is StreamEvent.Text) out[out.size - 1] = StreamEvent.Text(last.text + e.text)
+        else out.add(e)
+    }
+    return out
+}
+
+fun term(vararg parts: String): String {
+    val t = TerminalBuffer()
+    parts.forEach { t.write(it) }
+    return t.snapshot().joinToString("\n") { it.plain }
+}
+
+fun main() {
+    // ---------- Json ----------
+    val j = Json.parse("""{"a":1,"b":[true,null,"x\né\"",2.5],"c":{"d":-3e2}}""") as Map<*, *>
+    eq("json a", j["a"], 1L)
+    eq("json b", j["b"], listOf(true, null, "x\né\"", 2.5))
+    eq("json c.d", (j["c"] as Map<*, *>)["d"], -300.0)
+    eq("json roundtrip", Json.write(Json.parse(Json.write(j))), Json.write(j))
+    eq("json write ctrl", Json.write("a\u0001\n\"\\"), "\"a\\u0001\\n\\\"\\\\\"")
+    check("json write one line", !Json.write(mapOf("k" to "l1\nl2")).contains('\n'))
+    for (bad in listOf("{", "[1,]", "{\"a\"}", "tru", "{\"a\":1} x", "\"abc", "[1 2]", "")) {
+        val r = try { Json.parse(bad); null } catch (e: JsonException) { e }
+        check("json bad «$bad»", r != null)
+    }
+    check("json whitespace CRLF", Json.parse("{\r\n \"a\" :\r\n 1\r\n}") == mapOf("a" to 1L))
+
+    // ---------- StreamParser ----------
+    val e1 = "\u001b]7770;"
+    val blk = e1 + """{"id":"m"}""" + "\u0007"
+    eq("sp simple", merged(StreamParser().feed("avant" + blk + "après")),
+        listOf(StreamEvent.Text("avant"), StreamEvent.Block("""{"id":"m"}"""), StreamEvent.Text("après")))
+    eq("sp ST", merged(StreamParser().feed(e1 + "{}" + "\u001b\\" + "z")),
+        listOf(StreamEvent.Block("{}"), StreamEvent.Text("z")))
+    val full = "A\u001b[31mrouge\u001b[0m" + blk + "B\u001b]0;titre\u0007C" + e1 + "{\"x\":1}\u0007"
+    val whole = merged(StreamParser().feed(full))
+    for (size in listOf(1, 2, 3, 5, 7)) {
+        val p = StreamParser()
+        val chunks = full.chunked(size)
+        eq("sp découpage $size", merged(feedAll(p, chunks)), whole)
+    }
+    eq("sp texte ANSI/OSC titre conservé", whole[0], StreamEvent.Text("A\u001b[31mrouge\u001b[0m"))
+    eq("sp après bloc", whole[2], StreamEvent.Text("B\u001b]0;titre\u0007C"))
+    eq("sp ESC isolé", merged(StreamParser().feed("a\u001bb")), listOf(StreamEvent.Text("a\u001bb")))
+    eq("sp ESC ESC ]", merged(StreamParser().feed("\u001b" + blk)),
+        listOf(StreamEvent.Text("\u001b"), StreamEvent.Block("""{"id":"m"}""")))
+    val big = StreamParser(maxPayload = 10).feed(e1 + "x".repeat(50) + "\u0007ok")
+    eq("sp overflow", merged(big), listOf(StreamEvent.Overflow(50), StreamEvent.Text("ok")))
+    eq("sp retient préfixe partiel", StreamParser().feed("a\u001b]77"), listOf(StreamEvent.Text("a")))
+
+    // ---------- TerminalBuffer ----------
+    eq("tb simple", term("ab\r\ncd"), "ab\ncd")
+    eq("tb CR écrase", term("hello\rHE"), "HEllo")
+    eq("tb EL0", term("hello\u001b[3D\u001b[K"), "he")
+    eq("tb EL2 + CR", term("progress 10%\r\u001b[2Kdone"), "done")
+    eq("tb backspace", term("abc\b\bX"), "aXc")
+    eq("tb tab", term("a\tb"), "a       b")
+    eq("tb clear", term("x\r\ny\u001b[H\u001b[2Jz"), "z")
+    eq("tb séquence coupée", term("a\u001b[3", "1mb\u001b[0m"), "ab")
+    eq("tb OSC ignoré", term("a\u001b]0;titre\u0007b"), "ab")
+    eq("tb mode privé ignoré", term("a\u001b[?25lb"), "ab")
+    eq("tb ESC ( B", term("a\u001b(Bb"), "ab")
+    val tb = TerminalBuffer()
+    tb.write("n\u001b[1;31mR\u001b[0m\u001b[38;5;200mX\u001b[48;2;1;2;3mY")
+    val sp = tb.snapshot()[0].spans
+    eq("tb spans", sp.map { it.text }, listOf("n", "R", "X", "Y"))
+    eq("tb bold+rouge", sp[1].style, Style(fg = 1, flags = Style.BOLD))
+    eq("tb 256", sp[2].style, Style(fg = 200))
+    eq("tb truecolor bg", sp[3].style.bg, Style.TRUECOLOR or (1 shl 16) or (2 shl 8) or 3)
+    eq("tb 256 palette", AnsiColors.rgb(16), 0x000000)
+    eq("tb 256 palette blanc", AnsiColors.rgb(231), 0xFFFFFF)
+    val small = TerminalBuffer(maxLines = 10)
+    for (i in 1..2000) small.write("l$i\r\n")
+    val last = small.snapshot().map { it.plain }
+    check("tb scrollback borné", last.size <= 600, "taille=${last.size}")
+    check("tb scrollback conserve la fin", last[last.size - 2] == "l2000")
+
+    // ---------- Widgets / SessionModel ----------
+    var now = 0L
+    val m = SessionModel(timeoutMs = 10_000, returnOnJson = true, clock = { now })
+    m.onConnected()
+    fun feed(s: String): FeedResult = m.feed(s.toCharArray(), s.length)
+    fun osc(json: String) = "\u001b]7770;$json\u0007"
+
+    var r = feed("bonjour\r\n" + osc("""{"v":1,"ping":true}"""))
+    eq("ping -> hello", r.replies, listOf("""{"event":"hello","app":"SshMask","protocol":1}""" + "\n"))
+    eq("ping ne crée pas d'écran", m.snapshot().screens.size, 0)
+    eq("texte brut", m.snapshot().lines.map { it.plain }, listOf("bonjour", ""))
+
+    val form = """{"id":"f","title":"Formulaire","widgets":[
+        {"type":"text","text":"Titre","style":"title"},
+        {"type":"input","id":"host","label":"Hôte","default":"srv"},
+        {"type":"select","id":"proto","options":["ssh",{"label":"Web","value":"http"}]},
+        {"type":"checkbox","id":"v","label":"Verbeux","default":true},
+        {"type":"button","id":"go","label":"Lancer","confirm":true},
+        {"type":"button","label":"Ls","send":"ls -l"},
+        {"type":"table","columns":["a","b"],"rows":[[1,"x"],[2.5,null]]},
+        {"type":"kv","items":{"k":"v"}},
+        {"type":"progress","label":"p","percent":42},
+        {"type":"progress","label":"i"},
+        {"type":"inconnu"}
+    ]}"""
+    feed(osc(form))
+    var snap = m.snapshot()
+    eq("1 écran", snap.screens.map { it.id }, listOf("f"))
+    val ws = snap.screens[0].widgets
+    eq("nb widgets", ws.size, 11)
+    eq("input", ws[1], InputW("host", "Hôte", "", "srv", false, false))
+    eq("select", ws[2], SelectW("proto", "", listOf(Option("ssh", "ssh"), Option("Web", "http")), ""))
+    eq("bouton confirm (vide = message par défaut de l'interface)", (ws[4] as ButtonW).confirm, "")
+    eq("bouton send", (ws[5] as ButtonW).send, "ls -l")
+    eq("bouton id par défaut", (ws[5] as ButtonW).id, "Ls")
+    eq("table", ws[6], TableW(listOf("a", "b"), listOf(listOf("1", "x"), listOf("2.5", ""))))
+    eq("kv", ws[7], KvW(listOf("k" to "v")))
+    eq("progress %", (ws[8] as ProgressW).fraction, 0.42f)
+    eq("progress indéterminé", (ws[9] as ProgressW).fraction, null)
+    eq("inconnu", ws[10], UnknownW("inconnu"))
+    eq("focus nouvel écran", snap.focusId, "f")
+
+    // La table est remplie comme le fait l'interface (SessionViewModel.setValue) : clé = valueKey(écran, champ).
+    val typed = HashMap<String, String>()
+    typed[Responses.valueKey("f", "host")] = "x\"y"
+    val vals = Responses.collectValues(snap.screens[0], typed)
+    eq("valeurs", vals, mapOf("host" to "x\"y", "proto" to "ssh", "v" to true))
+    // Non-régression : une saisie « Denis » dans le champ « prenom » doit arriver au serveur (et pas le défaut vide).
+    val salut = Screen("salut", "Salutations", listOf(InputW("prenom", "Prénom", "", "", false, false), ButtonW("bonjour", "Bonjour", null, true, "primary", null)))
+    eq("saisie retrouvée", Responses.collectValues(salut, mapOf(Responses.valueKey("salut", "prenom") to "Denis")), mapOf("prenom" to "Denis"))
+    eq("sans saisie : défaut", Responses.collectValues(salut, emptyMap()), mapOf("prenom" to ""))
+    eq("saisie d'un autre écran ignorée", Responses.collectValues(salut, mapOf(Responses.valueKey("autre", "prenom") to "X")), mapOf("prenom" to ""))
+    val click = Responses.click("f", "go", vals)
+    eq("click JSON", click, """{"event":"click","screen":"f","button":"go","values":{"host":"x\"y","proto":"ssh","v":true}}""" + "\n")
+    check("click réparsable", Json.parse(click.trim()) is Map<*, *>)
+
+    // append / replace / clear
+    feed(osc("""{"id":"f","mode":"append","widgets":[{"type":"text","text":"+"}]}"""))
+    eq("append", m.snapshot().screens[0].widgets.size, 12)
+    eq("append garde le titre", m.snapshot().screens[0].title, "Formulaire")
+    val seq = m.snapshot().focusSeq
+    feed(osc("""{"id":"f","widgets":[{"type":"text","text":"remplacé"}]}"""))
+    eq("replace", m.snapshot().screens[0].widgets, listOf(TextW("remplacé", "normal")))
+    eq("replace ne refocalise pas", m.snapshot().focusSeq, seq)
+    eq("replace sans title garde le titre", m.snapshot().screens[0].title, "Formulaire")
+    feed(osc("""{"id":"f","title":null,"mode":"append","widgets":[]}"""))
+    eq("title null retire le titre", m.snapshot().screens[0].title, null)
+    eq("title null : éléments conservés", m.snapshot().screens[0].widgets, listOf(TextW("remplacé", "normal")))
+    feed(osc("""{"widgets":[{"type":"text","text":"sans id"}]}"""))
+    check("bloc sans id -> carte « main »", m.snapshot().screens.any { it.id == "main" })
+    feed(osc("""{"id":"main","mode":"clear"}"""))
+    r = feed(osc("""{"id":"f","mode":"clear"}"""))
+    eq("clear", m.snapshot().screens.size, 0)
+    eq("clear -> reset valeurs", r.resetScreens, listOf("f"))
+    r = feed(osc("""{"id":"g","reset":true,"type":"text","text":"seul"}"""))
+    eq("widget unique + reset", m.snapshot().screens[0].widgets, listOf(TextW("seul", "normal")))
+    eq("reset", r.resetScreens, listOf("g"))
+
+    // JSON invalide
+    feed(osc("{pas du json"))
+    snap = m.snapshot()
+    check("écran d'erreur", snap.screens.any { it.id == "_erreur" })
+    check("erreur visible en brut", snap.lines.any { it.plain.contains("invalid JSON block") })
+    feed(osc("""{"id":"g","widgets":[]}"""))
+    check("erreur effacée au bloc valide suivant", m.snapshot().screens.none { it.id == "_erreur" })
+
+    // Bloc de plus de 1 Mo : ignoré, signalé dans le terminal, et la session continue de fonctionner
+    val oversize = "\u001b]7770;" + "x".repeat(1_100_000) + "\u0007"
+    m.feed(oversize.toCharArray(), oversize.length)
+    check("bloc > 1 Mo signalé en brut", m.snapshot().lines.any { it.plain.contains("too large") })
+    feed(osc("""{"id":"apres","widgets":[{"type":"text","text":"ok"}]}"""))
+    check("bloc valide après un bloc trop gros", m.snapshot().screens.any { it.id == "apres" })
+
+    // ---------- Bascule automatique ----------
+    val a = AutoSwitch(10_000, true)
+    a.onConnected(0)
+    check("auto: reste interprété", !a.tick(9_999) && a.tab == ViewTab.INTERPRETED)
+    check("auto: bascule brut à 10 s", a.tick(10_000) && a.tab == ViewTab.RAW)
+    check("auto: une seule bascule", !a.tick(30_000))
+    check("auto: JSON ramène à l'interprété", a.onValidBlock(31_000) && a.tab == ViewTab.INTERPRETED)
+    a.onUserActivity(38_000)
+    check("auto: activité repousse", !a.tick(45_000) && a.tick(48_000))
+    a.onManualSelect(ViewTab.INTERPRETED, 50_000)
+    check("auto: choix manuel relance le délai", !a.tick(59_999) && a.tick(60_000))
+    val off = AutoSwitch(0, true)
+    off.onConnected(0)
+    check("auto: 0 = désactivé", !off.tick(1_000_000))
+    val noReturn = AutoSwitch(1_000, false)
+    noReturn.onConnected(0); noReturn.tick(2_000)
+    check("auto: sans retour automatique", !noReturn.onValidBlock(3_000) && noReturn.tab == ViewTab.RAW)
+
+    // modèle complet : bascule via le temps
+    val m2 = SessionModel(timeoutMs = 5_000, returnOnJson = true, clock = { now })
+    now = 100; m2.onConnected()
+    now = 5_099; m2.tick(); eq("model: pas encore", m2.snapshot().tab, ViewTab.INTERPRETED)
+    now = 5_100; m2.tick(); eq("model: brut", m2.snapshot().tab, ViewTab.RAW)
+    now = 6_000
+    val s2 = osc("""{"widgets":[]}""")
+    m2.feed(s2.toCharArray(), s2.length)
+    eq("model: retour interprété sur JSON", m2.snapshot().tab, ViewTab.INTERPRETED)
+
+    // ---------- KeyFormat (détection d'une clé protégée par phrase secrète) ----------
+    // En-têtes synthétiques ; les vraies clés sont testées par tools/gen_keys.py.
+    check("key PKCS8 chiffré", KeyFormat.isEncrypted("-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIF\n-----END ENCRYPTED PRIVATE KEY-----\n"))
+    check("key PKCS8 clair", !KeyFormat.isEncrypted("-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----\n"))
+    check("key PEM chiffré", KeyFormat.isEncrypted("-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,AB\n\nxx\n-----END RSA PRIVATE KEY-----\n"))
+    check("key PEM chiffré CRLF", KeyFormat.isEncrypted("-----BEGIN RSA PRIVATE KEY-----\r\nProc-Type: 4,ENCRYPTED\r\nDEK-Info: AES-128-CBC,AB\r\n\r\nxx\r\n-----END RSA PRIVATE KEY-----\r\n"))
+    check("key PEM clair", !KeyFormat.isEncrypted("-----BEGIN RSA PRIVATE KEY-----\nMIIE\n-----END RSA PRIVATE KEY-----\n"))
+    check("key EC clair", !KeyFormat.isEncrypted("-----BEGIN EC PRIVATE KEY-----\nMHcC\n-----END EC PRIVATE KEY-----\n"))
+    check("key OpenSSH illisible -> doute = chiffré", KeyFormat.isEncrypted("-----BEGIN OPENSSH PRIVATE KEY-----\n!!!!\n-----END OPENSSH PRIVATE KEY-----\n"))
+    check("key OpenSSH tronqué -> doute = chiffré", KeyFormat.isEncrypted("-----BEGIN OPENSSH PRIVATE KEY-----\nb3Bl\n-----END OPENSSH PRIVATE KEY-----\n"))
+
+    // ---------- ConnView (modes d'affichage des connexions) ----------
+    eq("view: détails", ConnView.fromId("details"), ConnView.DETAILS)
+    eq("view: tous les identifiants se retrouvent", ConnView.entries.map { ConnView.fromId(it.id) }, ConnView.entries.toList())
+    eq("view: absent -> liste", ConnView.fromId(null), ConnView.LIST)
+    eq("view: inconnu -> liste", ConnView.fromId("n'importe quoi"), ConnView.LIST)
+    eq("view: identifiants uniques", ConnView.entries.map { it.id }.toSet().size, ConnView.entries.size)
+        eq("view: la liste reste le mode par défaut", ConnView.entries.first(), ConnView.LIST)
+
+    // ---------- Naming (copie d'une connexion, couleur d'icône) ----------
+    eq("copie: première", Naming.copyName("Serveur", listOf("Serveur"), "copie"), "Serveur (copie)")
+    eq("copie: deuxième", Naming.copyName("Serveur", listOf("Serveur", "Serveur (copie)"), "copie"), "Serveur (copie 2)")
+    eq("copie: troisième", Naming.copyName("Serveur", listOf("Serveur", "Serveur (copie)", "Serveur (copie 2)"), "copie"), "Serveur (copie 3)")
+    eq("copie: trou comblé", Naming.copyName("S", listOf("S", "S (copie 2)"), "copie"), "S (copie)")
+    eq("copie: copier une copie repart de la base", Naming.copyName("S (copie)", listOf("S", "S (copie)"), "copie"), "S (copie 2)")
+    eq("copie: copier « copie 2 »", Naming.copyName("S (copie 2)", listOf("S", "S (copie)", "S (copie 2)"), "copie"), "S (copie 3)")
+    eq("copie: nom d'hôte", Naming.copyName("srv.lan (copie 5)", emptyList(), "copie"), "srv.lan (copie)")
+    eq("copie: parenthèses légitimes conservées", Naming.copyName("NAS (salon)", emptyList(), "copie"), "NAS (salon) (copie)")
+    eq("copie: vide", Naming.copyName("", emptyList(), "copie"), " (copie)")
+    eq("copy: mot par défaut anglais", Naming.copyName("Server", listOf("Server")), "Server (copy)")
+    eq("copia: espagnol", Naming.copyName("Servidor", listOf("Servidor"), "copia"), "Servidor (copia)")
+    eq("copia: numérotée", Naming.copyName("S", listOf("S", "S (copia)"), "copia"), "S (copia 2)")
+    eq("copie reconnue dans une autre langue", Naming.copyName("S (copie)", listOf("S", "S (copie)"), "copy"), "S (copy)")
+    eq("copy reconnue en français", Naming.copyName("S (copy 3)", listOf("S"), "copie"), "S (copie)")
+    check("couleur: dans l'intervalle", listOf("a", "srv.lan", "", "polygenelubricants", "é日本").all { Naming.colorIndex(it, 8) in 0 until 8 })
+    eq("couleur: stable", Naming.colorIndex("srv.lan", 8), Naming.colorIndex("srv.lan", 8))
+    check("couleur: varie selon l'hôte", (1..30).map { Naming.colorIndex("hote$it", 8) }.toSet().size > 3)
+
+    // ---- icône personnalisée et sauvegarde ----
+    eq("icône: couleur choisie", IconStyle.color("h", 2), IconStyle.COLORS[2])
+    eq("icône: couleur auto stable", IconStyle.color("h", -1), IconStyle.color("h", -1))
+    eq("icône: indice hors limites => auto", IconStyle.color("h", 99), IconStyle.color("h", -1))
+    eq("icône: nettoyage espaces", IconStyle.sanitize("  🐧 "), "🐧")
+    check("icône: borne le nombre de points de code", IconStyle.sanitize("abcdefghij").length == IconStyle.MAX_CODE_POINTS)
+    check("icône: ne coupe pas une paire de substitution", IconStyle.sanitize("🐧🐧🐧🐧🐧🐧🐧🐧").codePointCount(0, IconStyle.sanitize("🐧🐧🐧🐧🐧🐧🐧🐧").length) == IconStyle.MAX_CODE_POINTS)
+    check("icône: préréglages non vides", IconStyle.PRESETS.all { it.isNotEmpty() })
+    val bk = Backup.encode(
+        listOf(mapOf("id" to "a", "name" to "Sérveur \"é\"", "port" to 22, "keyData" to "-----BEGIN OPENSSH PRIVATE KEY-----\nxyz\n-----END OPENSSH PRIVATE KEY-----\n", "icon" to "🐧")),
+        mapOf("h:22" to "ssh-ed25519 AAAA"),
+    )
+    val dec = Backup.decode(bk)
+    eq("sauvegarde: 1 profil", dec.profiles.size, 1)
+    eq("sauvegarde: nom", dec.profiles[0]["name"], "Sérveur \"é\"")
+    eq("sauvegarde: emoji", dec.profiles[0]["icon"], "🐧")
+    check("sauvegarde: clé avec retours à la ligne", (dec.profiles[0]["keyData"] as String).lines().size == 4)
+    eq("sauvegarde: hôtes connus", dec.knownHosts["h:22"], "ssh-ed25519 AAAA")
+    fun fails(t: String) = try { Backup.decode(t); false } catch (e: IllegalArgumentException) { true }
+    check("sauvegarde: refuse du texte quelconque", fails("bonjour"))
+    check("sauvegarde: refuse un autre JSON", fails("{\"a\":1}"))
+    check("sauvegarde: refuse un format futur", fails("{\"app\":\"SshMask\",\"format\":99,\"profiles\":[]}"))
+    eq("sauvegarde: profils vides acceptés", Backup.decode("{\"app\":\"SshMask\",\"format\":1}").profiles.size, 0)
+
+    // ---- icônes SVG / PNG envoyées par le serveur ----
+    val svgRaw = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>"
+    eq("icône: svg brut", Icons.parse(svgRaw), IconRef(IconKind.SVG, false, svgRaw))
+    eq("icône: svg brut précédé d'une déclaration XML ?", Icons.parse("<?xml version=\"1.0\"?>$svgRaw")?.kind, IconKind.SVG)
+    eq("icône: png base64", Icons.parse("data:image/png;base64,iVBORw0KGgo="), IconRef(IconKind.PNG, true, "iVBORw0KGgo="))
+    eq("icône: svg base64", Icons.parse("data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=")?.kind, IconKind.SVG)
+    eq("icône: base64 multiligne nettoyé", Icons.parse("data:image/png;base64,iVBO\nRw0K\nGgo=")?.data, "iVBORw0KGgo=")
+    eq("icône: préfixe insensible à la casse", Icons.parse("DATA:IMAGE/PNG;BASE64,AAAA")?.kind, IconKind.PNG)
+    eq("icône: texte quelconque refusé", Icons.parse("bonjour"), null)
+    eq("icône: html non svg refusé", Icons.parse("<div>x</div>"), null)
+    eq("icône: jpeg refusé", Icons.parse("data:image/jpeg;base64,AAAA"), null)
+    eq("icône: base64 invalide refusé", Icons.parse("data:image/png;base64,@@@@"), null)
+    eq("icône: base64 vide refusé", Icons.parse("data:image/png;base64,"), null)
+    eq("icône: non-chaîne refusée", Icons.parse(42), null)
+    eq("icône: null", Icons.parse(null), null)
+    eq("icône: trop grosse refusée", Icons.parse("data:image/png;base64," + "A".repeat(Icons.MAX_CHARS)), null)
+    val bw = WidgetParser.parse(Json.parse("{\"type\":\"button\",\"label\":\"Ok\",\"icon\":\"data:image/png;base64,AAAA\"}") as Map<*, *>) as ButtonW
+    eq("icône: portée par le bouton", bw.icon?.kind, IconKind.PNG)
+    val bw2 = WidgetParser.parse(Json.parse("{\"type\":\"button\",\"label\":\"Ok\",\"icon\":\"nimporte quoi\"}") as Map<*, *>) as ButtonW
+    eq("icône invalide: le bouton reste affiché sans icône", bw2.icon to bw2.label, null to "Ok")
+    run {
+        val m = SessionModel(timeoutMs = 0, returnOnJson = true)
+        feedText(m, "\u001b]7770;{\"id\":\"d\",\"title\":\"T\",\"icon\":\"data:image/png;base64,AAAA\",\"widgets\":[{\"type\":\"text\",\"text\":\"a\"}]}\u0007")
+        eq("icône d'écran: posée", m.snapshot().screens.first().icon?.kind, IconKind.PNG)
+        feedText(m, "\u001b]7770;{\"id\":\"d\",\"mode\":\"append\",\"widgets\":[{\"type\":\"text\",\"text\":\"b\"}]}\u0007")
+        eq("icône d'écran: conservée par un append sans icon", m.snapshot().screens.first().icon?.kind, IconKind.PNG)
+        feedText(m, "\u001b]7770;{\"id\":\"d\",\"icon\":null,\"mode\":\"append\",\"widgets\":[{\"type\":\"text\",\"text\":\"c\"}]}\u0007")
+        eq("icône d'écran: retirée par icon:null", m.snapshot().screens.first().icon, null)
+    }
+
+    // ---- ordre de sortie envoyé par le serveur (champ « exit ») ----
+    fun exitOf(block: String): ExitKind? {
+        val m = SessionModel(timeoutMs = 0, returnOnJson = true)
+        val c = ("\u001b]7770;" + block + "\u0007").toCharArray()
+        return m.feed(c, c.size).exit
+    }
+    eq("exit: absent => aucun ordre", exitOf("{\"v\":1,\"id\":\"a\",\"widgets\":[]}"), null)
+    eq("exit: \"session\"", exitOf("{\"v\":1,\"exit\":\"session\"}"), ExitKind.SESSION)
+    eq("exit: true = session", exitOf("{\"v\":1,\"exit\":true}"), ExitKind.SESSION)
+    eq("exit: \"app\"", exitOf("{\"v\":1,\"exit\":\"app\"}"), ExitKind.APP)
+    eq("exit: insensible à la casse", exitOf("{\"v\":1,\"exit\":\"APP\"}"), ExitKind.APP)
+    eq("exit: valeur inconnue ignorée", exitOf("{\"v\":1,\"exit\":\"reboot\"}"), null)
+    eq("exit: false ignoré", exitOf("{\"v\":1,\"exit\":false}"), null)
+    eq("exit: nombre ignoré", exitOf("{\"v\":1,\"exit\":1}"), null)
+    eq("exit: bloc invalide => aucun ordre", exitOf("{\"exit\":\"app\""), null)
+    run {
+        val m = SessionModel(timeoutMs = 0, returnOnJson = true)
+        val c = ("\u001b]7770;{\"exit\":\"session\"}\u0007\u001b]7770;{\"exit\":\"app\"}\u0007").toCharArray()
+        eq("exit: la sortie de l'application l'emporte dans un même lot", m.feed(c, c.size).exit, ExitKind.APP)
+        val c2 = "texte simple".toCharArray()
+        eq("exit: pas d'ordre résiduel au lot suivant", m.feed(c2, c2.size).exit, null)
+    }
+
+    println("$checks vérifications, $failures échec(s)")
+    if (failures > 0) System.exit(1)
+}
