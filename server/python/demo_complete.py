@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""demo_complete.py : démonstration de TOUS les cas du protocole SshMask, en Python.
-À lancer dans une session ouverte depuis l'application SshMask :   python3 demo_complete.py
-(ou comme « Commande à lancer » de la connexion : python3 ~/sshmask/demo_complete.py)
+"""demo_complete.py : démonstration de TOUS les cas du protocole TuxedoSSH, en Python.
+À lancer dans une session ouverte depuis l'application TuxedoSSH :   python3 demo_complete.py
+(ou comme « Commande à lancer » de la connexion : python3 ~/tuxssh/demo_complete.py)
 
 Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Icônes · Boutons « send »
 """
 import os
 import sys
 
-import sshmask as sm
+import tuxssh as sm
 
 LANG_NAME = "python"
 log_count = 0
@@ -34,7 +34,7 @@ def menu():
         sm.button("Quitter la session (exit)", id="exit_session", style="outline", confirm="Fermer la session depuis le serveur ?"),
         sm.button("Quitter l'application (exit app)", id="exit_app", style="outline", confirm="Fermer toute l'application depuis le serveur ?"),
         sm.button("Quitter", id="quit", style="danger", confirm="Quitter la démonstration ?"),
-    ], title="SshMask : démonstration complète (%s)" % LANG_NAME)
+    ], title="TuxedoSSH : démonstration complète (%s)" % LANG_NAME)
 
 
 def page_widgets():
@@ -169,7 +169,7 @@ def on_limits(button):
     elif button == "bad_json":
         # Aucun bloc valide ne doit suivre : il effacerait aussitôt la carte d'erreur.
         sm.emit_raw('{"v":1,"id":"x","widgets":[')
-        print("JSON invalide envoyé : la carte d'erreur reste affichée jusqu'au prochain bloc valide.")
+        print("JSON invalide envoyé : la carte d'erreur reste affichée jusqu'au prochain bloc valide.", flush=True)
         return
     elif button == "st_block":
         sm.emit({"v": 1, "id": "limits", "mode": "append",
@@ -208,7 +208,7 @@ def main():
     global log_count
     with sm.NoEcho():
         if not sm.detect():
-            print("L'application SshMask ne répond pas : cette démo a besoin de son onglet « Interprété ».")
+            print("L'application TuxedoSSH ne répond pas : cette démo a besoin de son onglet « Interprété ».", flush=True)
             return 1
         menu()
         while True:
@@ -271,7 +271,7 @@ def main():
             elif b == "quit":
                 for i in ("menu", "widgets", "form", "result", "log", "progress", "limits", "unicode", "icons", "main", "shell"):
                     sm.clear(i)
-                print("Au revoir.")
+                print("Au revoir.", flush=True)
                 return 0
 
 

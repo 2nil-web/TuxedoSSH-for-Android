@@ -10,7 +10,7 @@ import socket
 import sys
 import time
 
-import sshmask as sm
+import tuxssh as sm
 
 INTERVAL = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
 paused = False
@@ -73,7 +73,7 @@ def main():
     global paused
     with sm.NoEcho():
         if not sm.detect():
-            print("L'application SshMask ne répond pas : ce moniteur a besoin de son onglet « Interprété ».")
+            print("L'application TuxedoSSH ne répond pas : ce moniteur a besoin de son onglet « Interprété ».", flush=True)
             return 1
         draw()
         while True:
@@ -97,7 +97,7 @@ def main():
             elif b == "stop":
                 sm.clear("monitor")
                 sm.clear("journal")
-                print("Moniteur arrêté.")
+                print("Moniteur arrêté.", flush=True)
                 return 0
 
 

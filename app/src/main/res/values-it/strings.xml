@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italiano. Texts of the TuxedoSSH app. Keep every locale in sync (tools/check_i18n.py). -->
+<resources>
+    <string name="app_name" translatable="false">TuxedoSSH</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="action_connect">Connetti</string>
+    <string name="action_edit">Modifica</string>
+    <string name="action_duplicate">Duplica</string>
+    <string name="action_create_shortcut">Crea una scorciatoia</string>
+    <string name="action_delete">Elimina</string>
+    <string name="action_delete_ellipsis">Elimina…</string>
+    <string name="action_save">Salva</string>
+    <string name="action_back">Indietro</string>
+    <string name="action_close">Chiudi</string>
+    <string name="action_settings">Impostazioni</string>
+    <string name="action_confirm">Conferma</string>
+    <string name="copy_word">copia</string>
+    <string name="shortcut_failed">Scorciatoia non creata: il launcher non la consente oppure l\'autorizzazione «Crea scorciatoie» è negata (Impostazioni Android &gt; App &gt; TuxedoSSH &gt; Autorizzazioni).</string>
+    <string name="shortcut_deleted">Connessione eliminata</string>
+    <string name="profiles_empty_title">Nessuna connessione salvata.</string>
+    <string name="profiles_empty_hint">Tocca «+» per aggiungere un server SSH.</string>
+    <string name="secret_key_passphrase">Passphrase della chiave</string>
+    <string name="secret_password">Password</string>
+    <string name="secret_reconnect_title">Riconnetti</string>
+    <string name="delete_conn_title">Eliminare questa connessione?</string>
+    <string name="delete_conn_message">«%1$s» verrà rimosso da questo telefono, insieme alla chiave privata importata. Il server non viene modificato.</string>
+    <string name="auth_key">chiave</string>
+    <string name="auth_password">password</string>
+    <string name="col_name">Nome</string>
+    <string name="col_host">Host</string>
+    <string name="col_port">Porta</string>
+    <string name="col_user">Utente</string>
+    <string name="col_auth">Autenticazione</string>
+    <string name="col_command">Comando</string>
+    <string name="edit_title_new">Nuova connessione</string>
+    <string name="edit_title_edit">Modifica connessione</string>
+    <string name="field_name">Nome (facoltativo)</string>
+    <string name="field_host">Host (nome o indirizzo IP)</string>
+    <string name="field_port">Porta</string>
+    <string name="field_user">Utente</string>
+    <string name="auth_section">Autenticazione</string>
+    <string name="auth_password_option">Password (richiesta a ogni connessione)</string>
+    <string name="auth_key_option">Chiave privata</string>
+    <string name="key_imported">Chiave importata: %1$s</string>
+    <string name="key_none">Nessuna chiave importata</string>
+    <string name="key_import_button">Importa un file di chiave…</string>
+    <string name="key_help">Formati supportati: PEM e OpenSSH (id_rsa, id_ecdsa, id_ed25519). Se la chiave è protetta da passphrase, viene richiesta a ogni connessione e non viene mai salvata; altrimenti la connessione è diretta.</string>
+    <string name="import_failed">Importazione non riuscita</string>
+    <string name="icon_section">Icona</string>
+    <string name="icon_field">Carattere o emoji</string>
+    <string name="icon_hint">Vuoto = piccolo terminale. Scegli qui sotto o scrivi il tuo.</string>
+    <string name="after_connect">Dopo la connessione</string>
+    <string name="start_command_label">Comando da eseguire (facoltativo)</string>
+    <string name="start_command_placeholder">es. bash ~/salut.sh</string>
+    <string name="start_command_help">Digitato nella shell subito dopo la connessione, come da tastiera. Per chiudere la sessione quando lo script termina, inizia con «exec» (es. exec bash ~/salut.sh).</string>
+    <string name="err_host_required">L\'host è obbligatorio</string>
+    <string name="err_user_required">L\'utente è obbligatorio</string>
+    <string name="err_port_invalid">Porta non valida (1-65535)</string>
+    <string name="err_key_required">Importa una chiave privata o scegli la password</string>
+    <string name="delete_this_connection">Elimina questa connessione</string>
+    <string name="delete_confirm_title">Eliminare?</string>
+    <string name="delete_confirm_message">La connessione «%1$s» e la sua chiave importata verranno eliminate.</string>
+    <string name="settings_title">Impostazioni</string>
+    <string name="display_section">Visualizzazione connessioni</string>
+    <string name="view_list">Elenco</string>
+    <string name="view_list_hint">Una riga per connessione: nome, indirizzo e metodo di autenticazione</string>
+    <string name="view_details">Dettagli</string>
+    <string name="view_details_hint">Tabella: nome, host, porta, utente, autenticazione e comando</string>
+    <string name="view_tiles">Riquadri</string>
+    <string name="view_tiles_hint">Schede con icona, nome e indirizzo, su più colonne</string>
+    <string name="view_icons">Icone grandi</string>
+    <string name="view_icons_hint">Griglia di icone grandi con il nome sotto</string>
+    <string name="view_small">Icone piccole</string>
+    <string name="view_small_hint">Griglia compatta, utile con molte connessioni</string>
+    <string name="autoswitch_section">Cambio automatico</string>
+    <string name="autoswitch_delay_label">Tempo senza JSON prima della scheda Grezzo (secondi)</string>
+    <string name="autoswitch_delay_support">0 = non cambiare mai. Valore attuale: %1$d s</string>
+    <string name="return_on_json">Torna alla scheda Interpretato</string>
+    <string name="return_on_json_hint">Quando arriva un blocco JSON valido mentre è mostrata la scheda Grezzo</string>
+    <string name="terminal_section">Terminale</string>
+    <string name="font_label">Dimensione del carattere della scheda Grezzo (8-30)</string>
+    <string name="cols_label">Larghezza del pseudoterminale (colonne, 40-250)</string>
+    <string name="cols_support">Applicata alla prossima connessione</string>
+    <string name="backup_section">Backup delle connessioni</string>
+    <string name="backup_text">Disinstallare l\'app cancella le connessioni. Salvatele in un file per ritrovarle dopo una nuova installazione (aggiornare sulla versione precedente non perde nulla). L\'importazione aggiunge le connessioni del file senza toccare quelle già presenti.</string>
+    <string name="backup_export">Esporta…</string>
+    <string name="backup_import">Importa…</string>
+    <string name="backup_dialog_title">Salva le connessioni</string>
+    <string name="backup_include_keys">Includi le chiavi private importate</string>
+    <string name="backup_keys_warning">Le chiavi vengono scritte IN CHIARO nel file: conservatelo in un luogo sicuro (mai in una cartella condivisa o sincronizzata senza protezione). Senza di esse, dovrete reimportare ogni chiave dopo il ripristino.</string>
+    <string name="backup_choose_file">Scegli il file…</string>
+    <string name="backup_saved">Backup salvato: %1$d connessione(i).</string>
+    <string name="backup_saved_keys">Backup salvato: %1$d connessione(i), chiavi incluse.</string>
+    <string name="backup_failed">Backup non riuscito: %1$s</string>
+    <string name="import_added">Connessioni importate: %1$d.</string>
+    <string name="import_skipped">Già presenti: %1$d.</string>
+    <string name="import_keys_missing">Connessioni che usano una chiave non presente nel file: %1$d. Reimportate la chiave in ciascuna.</string>
+    <string name="import_error">Importazione non riuscita: %1$s</string>
+    <string name="err_cannot_open_file">Impossibile aprire il file</string>
+    <string name="err_cannot_write_file">Impossibile scrivere il file</string>
+    <string name="err_file_too_big">File troppo grande</string>
+    <string name="err_key_too_big">File troppo grande per una chiave privata</string>
+    <string name="err_not_a_key">Questo file non sembra una chiave privata PEM/OpenSSH (i file .ppk di PuTTY non sono supportati)</string>
+    <string name="err_key_missing">Chiave privata non trovata (reimportatela nella connessione)</string>
+    <string name="key_default_label">chiave</string>
+    <string name="session_default_title">Sessione</string>
+    <string name="state_connecting">Connessione…</string>
+    <string name="state_connected">Connesso</string>
+    <string name="state_closed">Disconnesso</string>
+    <string name="tab_interpreted">Interpretato</string>
+    <string name="tab_raw">Grezzo</string>
+    <string name="restart_title">Riavviare la connessione?</string>
+    <string name="restart_message">La sessione corrente verrà chiusa (i programmi in esecuzione saranno interrotti), poi una nuova sessione inizierà da capo.</string>
+    <string name="restart_button">Riavvia</string>
+    <string name="reconnect_button">Riconnetti</string>
+    <string name="connecting_body">Connessione in corso…</string>
+    <string name="waiting_json">In attesa di JSON…</string>
+    <string name="command_placeholder">Comando…</string>
+    <string name="send_button">Invia</string>
+    <string name="key_esc">Esc</string>
+    <string name="hostkey_title_changed">⚠ Chiave dell\'host modificata</string>
+    <string name="hostkey_title_new">Nuovo host</string>
+    <string name="hostkey_msg_changed">La chiave di %1$s è CAMBIATA rispetto all\'ultima connessione. Può indicare una reinstallazione del server, ma anche un\'intercettazione.
+
+</string>
+    <string name="hostkey_msg_first">Prima connessione a %1$s.
+
+</string>
+    <string name="hostkey_details">Algoritmo: %1$s
+Impronta:
+%2$s
+
+Confrontatela con quella del server (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub).</string>
+    <string name="hostkey_accept_new">Accetta la nuova chiave</string>
+    <string name="hostkey_trust">Fidati</string>
+    <string name="hostkey_refuse">Rifiuta</string>
+    <string name="widget_confirm_default">Confermare questa azione?</string>
+    <string name="widget_unknown">(elemento sconosciuto: %1$s)</string>
+    <string name="widget_no_type">senza tipo</string>
+    <string name="widget_choose">Scegli…</string>
+    <string name="err_no_key">Nessuna chiave privata associata a questa connessione</string>
+    <string name="err_session_ended">La sessione è terminata</string>
+    <string name="err_hostkey_rejected">Chiave dell\'host rifiutata</string>
+    <string name="err_server_refused_auth">Autenticazione rifiutata dal server</string>
+    <string name="err_host_not_found">Host non trovato: %1$s</string>
+    <string name="err_cannot_connect">Impossibile connettersi a %1$s:%2$d</string>
+    <string name="err_no_route">Nessuna route verso %1$s</string>
+    <string name="err_timeout">Tempo scaduto durante il contatto con %1$s:%2$d</string>
+    <string name="core_block_too_large">Blocco JSON ignorato (troppo grande: %1$d caratteri)</string>
+    <string name="core_invalid_log">blocco JSON non valido: %1$s</string>
+    <string name="core_invalid_title">Blocco JSON non valido</string>
+    <string name="core_must_be_object">il blocco deve essere un oggetto JSON</string>
+    <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
+    <string name="action_debug_connect">Connessione di debug</string>
+    <string name="action_debug_mode">Modalità debug</string>
+    <string name="action_normal_mode">Modalità normale</string>
+    <string name="language_section">Lingua</string>
+    <string name="language_system">Sistema</string>
+    <string name="language_hint">Si applica subito. «Sistema» segue la lingua del dispositivo.</string>
+    <string name="debug_mode">Modalità debug</string>
+    <string name="copy_all">Copia tutto</string>
+    <string name="copied_raw">Scheda Grezzo copiata negli appunti.</string>
+    <string name="nothing_to_copy">Niente da copiare.</string>
+</resources>

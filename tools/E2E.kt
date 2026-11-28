@@ -1,7 +1,7 @@
 // Banc de test de bout en bout, sans Android ni SSH :
 //   script serveur  ->  SessionModel (vrai cœur de l'appli)  ->  saisie simulée  ->  Responses.click  ->  script
 // Usage : E2EKt <script.sh> <id_écran> <id_champ> <texte saisi> <id_bouton>
-import org.sshmask.core.*
+import org.tuxssh.core.*
 import java.io.InputStreamReader
 
 fun main(args: Array<String>) {

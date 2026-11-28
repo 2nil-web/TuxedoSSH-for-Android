@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Français. Texts of the SshMask app. Keep the three files in sync (tools/check_i18n.py). -->
+<!-- Français. Texts of the TuxedoSSH app. Keep every locale in sync (tools/check_i18n.py). -->
 <resources>
-    <string name="app_name" translatable="false">SshMask</string>
+    <string name="app_name" translatable="false">TuxedoSSH</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_connect">Se connecter</string>
     <string name="action_edit">Modifier</string>
@@ -15,7 +15,7 @@
     <string name="action_settings">Réglages</string>
     <string name="action_confirm">Confirmer</string>
     <string name="copy_word">copie</string>
-    <string name="shortcut_failed">Raccourci impossible : le lanceur ne le permet pas, ou l\'autorisation « Créer des raccourcis » est refusée (Paramètres Android &gt; Applications &gt; SshMask &gt; Autorisations).</string>
+    <string name="shortcut_failed">Raccourci impossible : le lanceur ne le permet pas, ou l\'autorisation « Créer des raccourcis » est refusée (Paramètres Android &gt; Applications &gt; TuxedoSSH &gt; Autorisations).</string>
     <string name="shortcut_deleted">Connexion supprimée</string>
     <string name="profiles_empty_title">Aucune connexion enregistrée.</string>
     <string name="profiles_empty_hint">Appuyez sur « + » pour ajouter un serveur SSH.</string>
@@ -142,4 +142,15 @@
     <string name="core_invalid_log">bloc JSON invalide : %1$s</string>
     <string name="core_invalid_title">Bloc JSON invalide</string>
     <string name="core_must_be_object">le bloc doit être un objet JSON</string>
+    <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
+    <string name="action_debug_connect">Debugger la connexion</string>
+    <string name="action_debug_mode">Mode debug</string>
+    <string name="action_normal_mode">Mode normal</string>
+    <string name="language_section">Langue</string>
+    <string name="language_system">Système</string>
+    <string name="language_hint">Appliquée immédiatement. « Système » suit la langue de l\'appareil.</string>
+    <string name="debug_mode">Mode debug</string>
+    <string name="copy_all">Tout copier</string>
+    <string name="copied_raw">Onglet brut copié dans le presse-papiers.</string>
+    <string name="nothing_to_copy">Rien à copier.</string>
 </resources>

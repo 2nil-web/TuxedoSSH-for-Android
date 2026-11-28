@@ -1,6 +1,6 @@
 // Rejoue un flux de sortie serveur (entrée standard) à travers le cœur de l'application et affiche
 // les écrans obtenus. Sert à vérifier que les scripts serveur produisent des blocs valides.
-import org.sshmask.core.*
+import org.tuxssh.core.*
 
 fun main() {
     val text = String(System.`in`.readBytes(), Charsets.UTF_8)

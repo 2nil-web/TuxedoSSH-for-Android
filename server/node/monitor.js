@@ -9,7 +9,7 @@
  */
 const fs = require('fs');
 const os = require('os');
-const sm = require('./sshmask');
+const sm = require('./tuxssh');
 
 const INTERVAL = process.argv[2] ? parseFloat(process.argv[2]) : 2;
 let paused = false;
@@ -71,7 +71,7 @@ function note(message) {
 
 async function main() {
   if (!(await sm.detect())) {
-    console.log("L'application SshMask ne répond pas : ce moniteur a besoin de son onglet « Interprété ».");
+    console.log("L'application TuxedoSSH ne répond pas : ce moniteur a besoin de son onglet « Interprété ».");
     return 1;
   }
   draw();

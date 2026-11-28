@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简体中文. Texts of the TuxedoSSH app. Keep every locale in sync (tools/check_i18n.py). -->
+<resources>
+    <string name="app_name" translatable="false">TuxedoSSH</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_connect">连接</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_duplicate">复制</string>
+    <string name="action_create_shortcut">创建快捷方式</string>
+    <string name="action_delete">删除</string>
+    <string name="action_delete_ellipsis">删除…</string>
+    <string name="action_save">保存</string>
+    <string name="action_back">返回</string>
+    <string name="action_close">关闭</string>
+    <string name="action_settings">设置</string>
+    <string name="action_confirm">确认</string>
+    <string name="copy_word">副本</string>
+    <string name="shortcut_failed">快捷方式未创建：启动器不允许，或“创建快捷方式”权限被拒绝（Android 设置 &gt; 应用 &gt; TuxedoSSH &gt; 权限）。</string>
+    <string name="shortcut_deleted">连接已删除</string>
+    <string name="profiles_empty_title">没有保存的连接。</string>
+    <string name="profiles_empty_hint">点“+”添加 SSH 服务器。</string>
+    <string name="secret_key_passphrase">密钥口令</string>
+    <string name="secret_password">密码</string>
+    <string name="secret_reconnect_title">重新连接</string>
+    <string name="delete_conn_title">删除此连接？</string>
+    <string name="delete_conn_message">“%1$s” 将从此手机删除，包括导入的私钥。服务器不会被修改。</string>
+    <string name="auth_key">密钥</string>
+    <string name="auth_password">密码</string>
+    <string name="col_name">名称</string>
+    <string name="col_host">主机</string>
+    <string name="col_port">端口</string>
+    <string name="col_user">用户</string>
+    <string name="col_auth">认证</string>
+    <string name="col_command">命令</string>
+    <string name="edit_title_new">新建连接</string>
+    <string name="edit_title_edit">编辑连接</string>
+    <string name="field_name">名称（可选）</string>
+    <string name="field_host">主机（名称或 IP 地址）</string>
+    <string name="field_port">端口</string>
+    <string name="field_user">用户</string>
+    <string name="auth_section">认证</string>
+    <string name="auth_password_option">密码（每次连接时询问）</string>
+    <string name="auth_key_option">私钥</string>
+    <string name="key_imported">已导入密钥：%1$s</string>
+    <string name="key_none">未导入密钥</string>
+    <string name="key_import_button">导入密钥文件…</string>
+    <string name="key_help">支持格式：PEM 和 OpenSSH（id_rsa、id_ecdsa、id_ed25519）。如果密钥受口令保护，每次连接都会询问且从不保存；否则直接连接。</string>
+    <string name="import_failed">导入失败</string>
+    <string name="icon_section">图标</string>
+    <string name="icon_field">字符或表情</string>
+    <string name="icon_hint">留空 = 小终端。可在下面选择或自行输入。</string>
+    <string name="after_connect">连接后</string>
+    <string name="start_command_label">要执行的命令（可选）</string>
+    <string name="start_command_placeholder">例如 bash ~/salut.sh</string>
+    <string name="start_command_help">连接后立即像键盘输入一样写入 shell。若要在脚本结束时关闭会话，请以“exec”开头（例如 exec bash ~/salut.sh）。</string>
+    <string name="err_host_required">主机不能为空</string>
+    <string name="err_user_required">用户不能为空</string>
+    <string name="err_port_invalid">端口无效（1 到 65535）</string>
+    <string name="err_key_required">请导入私钥或选择密码</string>
+    <string name="delete_this_connection">删除此连接</string>
+    <string name="delete_confirm_title">删除？</string>
+    <string name="delete_confirm_message">连接“%1$s”及其导入的密钥将被删除。</string>
+    <string name="settings_title">设置</string>
+    <string name="display_section">连接显示</string>
+    <string name="view_list">列表</string>
+    <string name="view_list_hint">每条连接一行：名称、地址和认证方式</string>
+    <string name="view_details">详情</string>
+    <string name="view_details_hint">表格：名称、主机、端口、用户、认证和命令</string>
+    <string name="view_tiles">磁贴</string>
+    <string name="view_tiles_hint">带图标、名称和地址的卡片，多列显示</string>
+    <string name="view_icons">大图标</string>
+    <string name="view_icons_hint">大图标网格，名称显示在下方</string>
+    <string name="view_small">小图标</string>
+    <string name="view_small_hint">紧凑网格，适合大量连接</string>
+    <string name="autoswitch_section">自动切换</string>
+    <string name="autoswitch_delay_label">无 JSON 多久后切换到“原始”标签（秒）</string>
+    <string name="autoswitch_delay_support">0 = 从不切换。当前值：%1$d 秒</string>
+    <string name="return_on_json">返回“已解析”标签</string>
+    <string name="return_on_json_hint">在显示“原始”标签时收到有效 JSON 块</string>
+    <string name="terminal_section">终端</string>
+    <string name="font_label">“原始”标签字体大小（8 到 30）</string>
+    <string name="cols_label">伪终端宽度（列数，40 到 250）</string>
+    <string name="cols_support">下次连接时生效</string>
+    <string name="backup_section">连接备份</string>
+    <string name="backup_text">卸载应用会删除连接。请将它们保存到文件，以便全新安装后恢复（覆盖旧版本更新不会丢失任何内容）。导入会添加文件中的连接，不会改动已有连接。</string>
+    <string name="backup_export">导出…</string>
+    <string name="backup_import">导入…</string>
+    <string name="backup_dialog_title">备份连接</string>
+    <string name="backup_include_keys">包含已导入的私钥</string>
+    <string name="backup_keys_warning">密钥会以明文写入文件：请妥善保存（切勿放在未受保护的共享或同步文件夹中）。否则恢复后需要重新导入每个密钥。</string>
+    <string name="backup_choose_file">选择文件…</string>
+    <string name="backup_saved">备份已保存：%1$d 个连接。</string>
+    <string name="backup_saved_keys">备份已保存：%1$d 个连接，含密钥。</string>
+    <string name="backup_failed">备份失败：%1$s</string>
+    <string name="import_added">已导入连接：%1$d 个。</string>
+    <string name="import_skipped">已存在：%1$d 个。</string>
+    <string name="import_keys_missing">使用文件中没有的密钥的连接：%1$d 个。请分别重新导入密钥。</string>
+    <string name="import_error">导入失败：%1$s</string>
+    <string name="err_cannot_open_file">无法打开文件</string>
+    <string name="err_cannot_write_file">无法写入文件</string>
+    <string name="err_file_too_big">文件过大</string>
+    <string name="err_key_too_big">文件过大，无法作为私钥</string>
+    <string name="err_not_a_key">此文件不像 PEM/OpenSSH 私钥（不支持 PuTTY .ppk 文件）</string>
+    <string name="err_key_missing">找不到私钥（请在连接中重新导入）</string>
+    <string name="key_default_label">密钥</string>
+    <string name="session_default_title">会话</string>
+    <string name="state_connecting">正在连接…</string>
+    <string name="state_connected">已连接</string>
+    <string name="state_closed">已断开</string>
+    <string name="tab_interpreted">已解析</string>
+    <string name="tab_raw">原始</string>
+    <string name="restart_title">重新启动连接？</string>
+    <string name="restart_message">当前会话将被关闭（其中运行的程序会中断），然后新会话从头开始。</string>
+    <string name="restart_button">重新启动</string>
+    <string name="reconnect_button">重新连接</string>
+    <string name="connecting_body">正在连接…</string>
+    <string name="waiting_json">等待 JSON…</string>
+    <string name="command_placeholder">命令…</string>
+    <string name="send_button">发送</string>
+    <string name="key_esc">Esc</string>
+    <string name="hostkey_title_changed">⚠ 主机密钥已更改</string>
+    <string name="hostkey_title_new">新主机</string>
+    <string name="hostkey_msg_changed">%1$s 的密钥自上次连接以来已更改。这可能表示服务器重装，也可能是中间人攻击。
+
+</string>
+    <string name="hostkey_msg_first">首次连接到 %1$s。
+
+</string>
+    <string name="hostkey_details">算法：%1$s
+指纹：
+%2$s
+
+请与服务器上的指纹比较（ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub）。</string>
+    <string name="hostkey_accept_new">接受新密钥</string>
+    <string name="hostkey_trust">信任</string>
+    <string name="hostkey_refuse">拒绝</string>
+    <string name="widget_confirm_default">确认此操作？</string>
+    <string name="widget_unknown">（未知元素：%1$s）</string>
+    <string name="widget_no_type">无类型</string>
+    <string name="widget_choose">选择…</string>
+    <string name="err_no_key">此连接没有关联的私钥</string>
+    <string name="err_session_ended">会话已结束</string>
+    <string name="err_hostkey_rejected">主机密钥被拒绝</string>
+    <string name="err_server_refused_auth">服务器拒绝认证</string>
+    <string name="err_host_not_found">找不到主机：%1$s</string>
+    <string name="err_cannot_connect">无法连接到 %1$s:%2$d</string>
+    <string name="err_no_route">没有到 %1$s 的路由</string>
+    <string name="err_timeout">连接 %1$s:%2$d 超时</string>
+    <string name="core_block_too_large">JSON 块已忽略（过大：%1$d 个字符）</string>
+    <string name="core_invalid_log">无效 JSON 块：%1$s</string>
+    <string name="core_invalid_title">无效 JSON 块</string>
+    <string name="core_must_be_object">块必须是 JSON 对象</string>
+    <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
+    <string name="action_debug_connect">以调试模式连接</string>
+    <string name="action_debug_mode">调试模式</string>
+    <string name="action_normal_mode">普通模式</string>
+    <string name="language_section">语言</string>
+    <string name="language_system">系统</string>
+    <string name="language_hint">立即生效。“系统”跟随设备语言。</string>
+    <string name="debug_mode">调试模式</string>
+    <string name="copy_all">全部复制</string>
+    <string name="copied_raw">“原始”标签已复制到剪贴板。</string>
+    <string name="nothing_to_copy">没有可复制的内容。</string>
+</resources>

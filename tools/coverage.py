@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-coverage.py : vérifie que les exemples serveur illustrent TOUS les cas du protocole SshMask.
+coverage.py : vérifie que les exemples serveur illustrent TOUS les cas du protocole TuxedoSSH.
 
 Il lit la sortie brute d'une démo (capturée pendant un scénario de conformité), en extrait les blocs
 ESC ] 7770 ; <json> BEL|ST, puis contrôle une liste de cas tirée de PROTOCOL.md. Code de sortie 1 si

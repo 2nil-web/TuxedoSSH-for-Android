@@ -1,6 +1,6 @@
-# Protocole SshMask (version 1)
+# Protocole TuxedoSSH (version 1)
 
-SshMask est un client SSH qui affiche, en plus du terminal, des **interfaces décrites en JSON** par le serveur. Le serveur écrit des *blocs* dans la sortie normale de la session ; l'application les retire du flux, construit l'interface correspondante et renvoie les actions de l'utilisateur sous forme de lignes JSON.
+TuxedoSSH est un client SSH qui affiche, en plus du terminal, des **interfaces décrites en JSON** par le serveur. Le serveur écrit des *blocs* dans la sortie normale de la session ; l'application les retire du flux, construit l'interface correspondante et renvoie les actions de l'utilisateur sous forme de lignes JSON.
 
 Tout ce qui n'est pas un bloc reste du texte de terminal ordinaire (couleurs ANSI comprises) et s'affiche dans l'onglet **Brut**.
 
@@ -46,7 +46,7 @@ Remarques :
 - Les écrans s'affichent dans l'ordre de première apparition. Un **nouvel** écran fait défiler la vue jusqu'à lui ; la mise à jour d'un écran existant ne déplace pas la vue.
 - Les valeurs saisies sont conservées entre deux mises à jour d'un même écran tant que l'`id` des champs ne change pas. Elles sont effacées par `mode: "clear"` ou `reset: true`.
 - Un bloc sans `widgets` (par exemple `{"v":1,"ping":true}`) ne crée aucun écran.
-- **Ordre de sortie** : `{"v":1,"exit":"session"}` demande à l'application de fermer la session en cours et de revenir à la liste des connexions (comme le bouton *Fermer*), sans confirmation ; `{"v":1,"exit":"app"}` ferme en plus l'application. Émettez-le en dernier, juste avant la fin du script : la fermeture est immédiate et les blocs qui le suivraient sont perdus. Il peut accompagner un écran dans le même bloc, mais celui-ci disparaît aussitôt avec la session. Si plusieurs ordres arrivent dans un même lot de données, `"app"` l'emporte. Un bloc JSON invalide ne produit jamais d'ordre de sortie. Cet ordre ne vient que d'un serveur auquel l'utilisateur s'est volontairement connecté (même confiance que pour le reste du protocole) ; il ne peut fermer que SshMask lui-même.
+- **Ordre de sortie** : `{"v":1,"exit":"session"}` demande à l'application de fermer la session en cours et de revenir à la liste des connexions (comme le bouton *Fermer*), sans confirmation ; `{"v":1,"exit":"app"}` ferme en plus l'application. Émettez-le en dernier, juste avant la fin du script : la fermeture est immédiate et les blocs qui le suivraient sont perdus. Il peut accompagner un écran dans le même bloc, mais celui-ci disparaît aussitôt avec la session. Si plusieurs ordres arrivent dans un même lot de données, `"app"` l'emporte. Un bloc JSON invalide ne produit jamais d'ordre de sortie. Cet ordre ne vient que d'un serveur auquel l'utilisateur s'est volontairement connecté (même confiance que pour le reste du protocole) ; il ne peut fermer que TuxedoSSH lui-même.
 - Un bloc sans `widgets` est ignoré **même s'il porte un `title`** : pour changer ou retirer le titre sans toucher au contenu, envoyez `{"id":"x","title":null,"mode":"append","widgets":[]}`.
 - Un bloc qui est lui-même un élément (porte un `type` mais pas de `widgets`) est accepté comme écran à un seul élément. Attention : le champ `id` de ce bloc est alors lu comme **l'identifiant de l'écran**. Un élément qui a lui-même un `id` (`button`, `input`, `select`, `checkbox`) ne peut donc pas être envoyé seul sans changer le nom de l'écran : placez-le dans `widgets`.
 - Éléments inconnus : affichés en gris « (élément inconnu : …) », jamais d'erreur. Champs inconnus : ignorés. Une version future du protocole peut donc ajouter des éléments sans casser les anciennes applications.
@@ -142,7 +142,7 @@ Chaque message est **une ligne JSON terminée par `\n`**, écrite sur l'entrée 
 
 ### `hello` (réponse à `ping`)
 ```json
-{"event":"hello","app":"SshMask","protocol":1}
+{"event":"hello","app":"TuxedoSSH","protocol":1}
 ```
 Permet de savoir si l'application est présente : émettez `{"v":1,"ping":true}` puis attendez `hello` quelques secondes ; sans réponse, retombez sur une interface texte classique.
 
@@ -154,7 +154,7 @@ Permet de savoir si l'application est présente : émettez `{"v":1,"ping":true}`
 
 ## 5. Bonnes pratiques côté serveur
 
-1. **Désactivez l'écho** (`stty -echo`) pendant le dialogue, sinon les lignes JSON de l'application s'affichent aussi dans l'onglet Brut et dans l'historique du terminal. Rétablissez-le en sortant (`NoEcho` dans `sshmask.py` s'en charge).
+1. **Désactivez l'écho** (`stty -echo`) pendant le dialogue, sinon les lignes JSON de l'application s'affichent aussi dans l'onglet Brut et dans l'historique du terminal. Rétablissez-le en sortant (`NoEcho` dans `tuxssh.py` s'en charge).
 2. **Détectez l'application** avec `ping`/`hello` plutôt que de supposer sa présence.
 3. **Ignorez les lignes qui ne sont pas du JSON** quand vous lisez l'entrée (l'utilisateur peut aussi taper dans l'onglet Brut).
 4. **Une carte par sujet** : utilisez des `id` stables et mettez à jour la carte plutôt que d'en créer une nouvelle à chaque fois.
@@ -169,7 +169,7 @@ Permet de savoir si l'application est présente : émettez `{"v":1,"ping":true}`
 
 ## 7. Exemples serveur
 
-Le dossier [`server/`](server/) contient, en bash, Python et Node.js, une petite bibliothèque d'émission (`sshmask.sh`, `sshmask.py`, `sshmask.js`) et les mêmes exemples dans chaque langage :
+Le dossier [`server/`](server/) contient, en bash, Python et Node.js, une petite bibliothèque d'émission (`tuxssh.sh`, `tuxssh.py`, `tuxssh.js`) et les mêmes exemples dans chaque langage :
 
 - `salut.*` : un champ « prénom » et deux boutons ;
 - `monitor.*` : un moniteur système qui se met à jour ;

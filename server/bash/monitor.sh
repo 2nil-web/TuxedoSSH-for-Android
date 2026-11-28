@@ -5,8 +5,8 @@
 #
 #   bash monitor.sh [intervalle_secondes]        (2 par défaut)
 cd "$(dirname "$0")" || exit 1
-# shellcheck source=sshmask.sh
-source ./sshmask.sh
+# shellcheck source=tuxssh.sh
+source ./tuxssh.sh
 
 INTERVAL=${1:-2}
 PAUSED=0
@@ -15,7 +15,7 @@ EVENTS=0
 trap sm_echo_on EXIT
 sm_echo_off
 if ! sm_detect 2; then
-    echo "L'application SshMask ne répond pas : ce moniteur a besoin de son onglet « Interprété »."
+    echo "L'application TuxedoSSH ne répond pas : ce moniteur a besoin de son onglet « Interprété »."
     exit 1
 fi
 

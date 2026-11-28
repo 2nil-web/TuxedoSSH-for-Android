@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # salut.sh : un champ « Prénom » et deux boutons (Bonjour / Au revoir).
-# À lancer dans une session ouverte depuis l'application SshMask :  bash salut.sh
+# À lancer dans une session ouverte depuis l'application TuxedoSSH :  bash salut.sh
 # Arrêt : bouton Ctrl+C de l'application.
 
 esc()  { local s=$1; s=${s//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\n'/\\n}; s=${s//$'\r'/\\r}; s=${s//$'\t'/\\t}; printf '%s' "$s"; }
@@ -28,7 +28,7 @@ while read -r -t 2 line; do
     [[ $line == *'"event":"hello"'* ]] && { ok=1; break; }
 done
 if ((!ok)); then
-    echo "L'application SshMask ne répond pas : ce script nécessite son onglet « Interprété »."
+    echo "L'application TuxedoSSH ne répond pas : ce script nécessite son onglet « Interprété »."
     exit 1
 fi
 

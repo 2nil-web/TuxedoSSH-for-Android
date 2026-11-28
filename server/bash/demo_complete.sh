@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# demo_complete.sh : démonstration de TOUS les cas du protocole SshMask, en bash pur.
-# À lancer dans une session ouverte depuis l'application SshMask :   bash demo_complete.sh
-# (ou comme « Commande à lancer » de la connexion : bash ~/sshmask/demo_complete.sh)
+# demo_complete.sh : démonstration de TOUS les cas du protocole TuxedoSSH, en bash pur.
+# À lancer dans une session ouverte depuis l'application TuxedoSSH :   bash demo_complete.sh
+# (ou comme « Commande à lancer » de la connexion : bash ~/tuxssh/demo_complete.sh)
 #
 # Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Icônes · Boutons « send »
 cd "$(dirname "$0")" || exit 1
-# shellcheck source=sshmask.sh
-source ./sshmask.sh
+# shellcheck source=tuxssh.sh
+source ./tuxssh.sh
 
 LANG_NAME=bash
 LOG_COUNT=0
@@ -17,14 +17,14 @@ SVG_RAW='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx=
 trap sm_echo_on EXIT
 sm_echo_off
 if ! sm_detect 2; then
-    echo "L'application SshMask ne répond pas : cette démo a besoin de son onglet « Interprété »."
+    echo "L'application TuxedoSSH ne répond pas : cette démo a besoin de son onglet « Interprété »."
     exit 1
 fi
 
 # ------------------------------------------------------------------ pages
 
 menu() {
-    sm_screen menu "SshMask : démonstration complète ($LANG_NAME)" \
+    sm_screen menu "TuxedoSSH : démonstration complète ($LANG_NAME)" \
         "$(sm_text 'Chaque bouton ouvre une carte qui illustre une partie du protocole.' muted)" \
         "$(sm_kv 'Protocole=1' "Langage=$LANG_NAME" 'Spécification=PROTOCOL.md')" \
         "$(sm_divider)" \

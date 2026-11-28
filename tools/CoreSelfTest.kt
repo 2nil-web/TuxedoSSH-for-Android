@@ -1,6 +1,6 @@
 // Auto-test du cœur du protocole (sans Android). Compiler avec kotlinc avec les sources de
-// app/src/main/kotlin/org/sshmask/core/*.kt puis lancer CoreSelfTestKt.
-import org.sshmask.core.*
+// app/src/main/kotlin/org/tuxssh/core/*.kt puis lancer CoreSelfTestKt.
+import org.tuxssh.core.*
 
 var failures = 0
 var checks = 0
@@ -109,7 +109,7 @@ fun main() {
     fun osc(json: String) = "\u001b]7770;$json\u0007"
 
     var r = feed("bonjour\r\n" + osc("""{"v":1,"ping":true}"""))
-    eq("ping -> hello", r.replies, listOf("""{"event":"hello","app":"SshMask","protocol":1}""" + "\n"))
+    eq("ping -> hello", r.replies, listOf("""{"event":"hello","app":"TuxedoSSH","protocol":1}""" + "\n"))
     eq("ping ne crée pas d'écran", m.snapshot().screens.size, 0)
     eq("texte brut", m.snapshot().lines.map { it.plain }, listOf("bonjour", ""))
 
@@ -281,8 +281,8 @@ fun main() {
     fun fails(t: String) = try { Backup.decode(t); false } catch (e: IllegalArgumentException) { true }
     check("sauvegarde: refuse du texte quelconque", fails("bonjour"))
     check("sauvegarde: refuse un autre JSON", fails("{\"a\":1}"))
-    check("sauvegarde: refuse un format futur", fails("{\"app\":\"SshMask\",\"format\":99,\"profiles\":[]}"))
-    eq("sauvegarde: profils vides acceptés", Backup.decode("{\"app\":\"SshMask\",\"format\":1}").profiles.size, 0)
+    check("sauvegarde: refuse un format futur", fails("{\"app\":\"TuxedoSSH\",\"format\":99,\"profiles\":[]}"))
+    eq("sauvegarde: profils vides acceptés", Backup.decode("{\"app\":\"TuxedoSSH\",\"format\":1}").profiles.size, 0)
 
     // ---- icônes SVG / PNG envoyées par le serveur ----
     val svgRaw = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>"

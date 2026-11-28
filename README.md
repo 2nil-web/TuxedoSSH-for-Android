@@ -1,11 +1,13 @@
-# SshMask for Android
+# TuxedoSSH for Android
+
+**Give your SSH session a smart and fancy look !**
 
 **English** · [Français](README.fr.md) · [Español](README.es.md)
 
 
-*If you want the PC version (Linux or Windows) [go there](https://github.com/2nil-web/SshMaskFltk).*
+*If you want the PC version (Linux or Windows) [go there](https://github.com/2nil-web/TuxedoSSHFltk).*
 
-![](SshMask.svg "SSHMask")
+![](SmartTuxSSH.svg "TuxedoSSH")
 
 ## The starting point
 
@@ -27,7 +29,7 @@ An SSH client for Android that interprets JSON blocks emitted by the server to b
 
 - Protocol specification: [PROTOCOL.md](PROTOCOL.md) (in French)
 - Server examples in **bash, Python and Node.js**: [server/](server/README.md) (emitting library, `salut`, `monitor`, and `demo_complete`, which illustrates every case of the protocol)
-- App languages: English, French and Spanish (follows the system language; on Android 13+ it can also be set per app in Android settings)
+- App languages: English, French, Spanish, German, Italian, Portuguese, Arabic and Simplified Chinese, with an in-app selector (immediate and persistent) as well as Android's per-app setting on 13+
 - License: MIT
 
 ## Build and install (Windows 11)
@@ -35,7 +37,7 @@ An SSH client for Android that interprets JSON blocks emitted by the server to b
 Requirements: Android Studio (it provides JDK 17, the SDK and `adb`).
 
 1. In the SDK Manager, install **Android SDK Platform 36** and **Build-Tools 36.0.0** (the project uses `compileSdk = 36`). If a license is missing, Gradle says so: accept it.
-2. Open the `SshMask` folder in Android Studio (*Open*) and wait for the Gradle sync.
+2. Open the `TuxedoSSH` folder in Android Studio (*Open*) and wait for the Gradle sync.
 3. Plug in the phone (USB debugging enabled) and press *Run*. Or from the command line:
 
    ```
@@ -62,16 +64,17 @@ Dependency versions are in `gradle/libs.versions.toml` (AGP 8.13.0, Kotlin 2.2.2
 4. On the server, copy the `server/` folder, then run `bash bash/demo_complete.sh`, `python3 python/demo_complete.py` or `node node/demo_complete.js` (details in [server/README.md](server/README.md)). For an automatic launch, put this command in the connection's "Command to run".
 5. The server can also **order the client to exit**: a `{"v":1,"exit":"session"}` block (closes the session and returns to the connection list) or `"app"` (also closes the app), see `PROTOCOL.md`. When the session closes (script finished, network cut, server restarted…), a banner offers **Reconnect**: the connection restarts with one tap, with the same start command. The password (or passphrase) already typed is reused **without being stored**: it stays in memory only while this session page is open, and is erased by *Close* / *Back*. It is asked again only if the connection never succeeded (password probably wrong).
 6. **Restart from the beginning**: pull the session screen down, whether it is open, closed or connecting. A confirmation is asked only if the session is **open and shows a JSON interface** (restarting interrupts the programs running in it); on a closed session, or one that received no JSON block, the restart is immediate.
-7. **Connection list**: a tap connects; a long press (or the ⋮ button in the List, Details and Tiles modes) opens the menu **Connect / Edit / Duplicate / Delete**. *Create a shortcut* pins the connection on the Android home screen (like Chrome's "Add to Home screen"): tapping the icon launches the connection directly, after asking for the password or passphrase if needed. On Xiaomi (HyperOS/MIUI) you may have to allow "Create shortcuts" in Settings > Apps > SshMask > Permissions. *Duplicate* creates "X (copy)" right after the original, with a copy of the imported private key. *Delete* asks for confirmation and also erases the imported key.
+7. **Connection list**: a tap connects; a long press (or the ⋮ button in the List, Details and Tiles modes) opens the menu **Connect / Debug connection / Edit / Duplicate / Delete**; *Debug connection* opens the Raw tab and keeps it even when JSON arrives. *Create a shortcut* pins the connection on the Android home screen (like Chrome's "Add to Home screen"): tapping the icon launches the connection directly, after asking for the password or passphrase if needed. On Xiaomi (HyperOS/MIUI) you may have to allow "Create shortcuts" in Settings > Apps > TuxedoSSH > Permissions. *Duplicate* creates "X (copy)" right after the original, with a copy of the imported private key. *Delete* asks for confirmation and also erases the imported key.
 8. **Connection icon**: when editing, choose an emoji or a character (or type your own) and a color; the icon appears in every display mode and on shortcuts.
-9. **Backup**: Settings > *Export…* writes the connections (and the known host fingerprints, optionally with the private keys, **in clear text** in the file); *Import…* adds them without touching the connections already present. Uninstalling the app erases its data: export before, import after. Updating over the old version (`adb install -r` or Android Studio's *Run*) loses nothing. Android's automatic backup (Google account) is also enabled for connections and settings, **never for private keys**; after an automatic restore, re-import the key in each affected connection.
+9. **Backup**: Settings > *Export…* writes the connections (and the known host fingerprints, optionally with the private keys, **in clear text** in the file); *Import…* adds them without touching the connections already present. Uninstalling the app erases its data: export before, import after. Updating an existing TuxedoSSH install (`adb install -r` or Android Studio's *Run*) loses nothing. The application ID changed from `org.sshmask` to `org.tuxssh`: this is a new app alongside SshMask, not an update of it, so export from SshMask first and import that file here to bring your connections across (old `SshMask` backup files are accepted). Android's automatic backup (Google account) is also enabled for connections and settings, **never for private keys**; after an automatic restore, re-import the key in each affected connection.
 10. Settings: **connection display mode** (List, Details, Tiles, Large icons, Small icons, like Windows Explorer's view modes), delay before switching to the Raw tab, automatic return to Interpreted, font size. The on-screen keyboard no longer covers the input fields: screens move up and scroll.
-11. **Language**: the app follows the system language (English, French, Spanish; English for any other language). On Android 13 and later it can also be chosen per app: Android Settings > Apps > SshMask > Language.
+11. **Language**: Settings has a language selector (System / English / Français / Español / Deutsch / Italiano / Português / العربية / 中文), applied immediately and remembered. *System* follows the device language, with English as fallback. On Android 13 and later the per-app setting in Android Settings > Apps > TuxedoSSH > Language also works.
 
 ## Versions
 
-SshMask follows [Semantic Versioning 2.0.0](https://semver.org/): the public API is the protocol (`PROTOCOL.md`, the `"v": 1` field), the functions of the server libraries (`server/`) and the behavior documented above. A backward-compatible protocol change (a new optional field or element, ignored by older apps) bumps the minor version; a change that would break existing server scripts bumps the major version.
+TuxedoSSH follows [Semantic Versioning 2.0.0](https://semver.org/): the public API is the protocol (`PROTOCOL.md`, the `"v": 1` field), the functions of the server libraries (`server/`) and the behavior documented above. A backward-compatible protocol change (a new optional field or element, ignored by older apps) bumps the minor version; a change that would break existing server scripts bumps the major version.
 
+- **2.0.0**: rebranding as **TuxedoSSH** with the new `org.tuxssh` application ID and `SmartTuxSSH` icon; eight interface languages with an in-app selector; debug connection launch and Raw-tab copy feedback; old `SshMask` backups remain importable.
 - **1.1.0**: the **server can order the client to exit** (`{"v":1,"exit":"session"}` closes the session, `"exit":"app"` also closes the app; functions `sm_exit`, `exit_client`, `exitClient`); new app icon (adaptive icon background `#FFCCFF`).
 - **1.0.0**: first stable release, with the interface in **English, French and Spanish**. It brings together: SSH connection by password or key (passphrase asked only if the key is encrypted); Interpreted / Raw tabs with automatic switching; the `ESC ] 7770` JSON block protocol (elements, forms, confirmations, **PNG and SVG icons**); restarting the connection by pulling down, and the Reconnect button; a connection list in five display modes, with duplication, confirmed deletion, custom icon and home-screen shortcut; backup and restore of connections; server examples in bash, Python and Node.js.
 - **0.1.0 to 0.4.0**: development versions preceding 1.0.0.
@@ -85,21 +88,21 @@ SshMask follows [Semantic Versioning 2.0.0](https://semver.org/): the public API
 
 ## Icon
 
-`SshMask.svg` (at the root) is the source. The Android icons (adaptive for Android 8+, classic square and round for Android 7) and `SshMask.png` (512 px) are derived from it by `bash tools/make_icons.sh` (rsvg-convert and ImageMagick); they are already in the project, the script is only needed if you edit the SVG. The adaptive icon background is the light pink `#FFCCFF` (`ic_launcher_background` in `colors.xml`, to be kept equal to `BG` in the script).
+`SmartTuxSSH.svg` (at the root) is the source. The Android icons (adaptive for Android 8+, classic square and round for Android 7) and `SmartTuxSSH.png` (512 px) are derived from it by `bash tools/make_icons.sh` (rsvg-convert and ImageMagick); they are already in the project, the script is only needed if you edit the SVG. The adaptive icon background is the light pink `#FFCCFF` (`ic_launcher_background` in `colors.xml`, to be kept equal to `BG` in the script).
 
 The SVG is based on logos from Wikipedia: check the license of each one before publishing the app, for example on F-Droid, which only accepts resources under a free license.
 
 ## Languages
 
-The app texts are in `app/src/main/res/values/strings.xml` (English, the default language), `values-fr/` and `values-es/`. To add a language: copy `values/strings.xml` to `values-xx/`, translate it, add `<locale android:name="xx" />` to `res/xml/locales_config.xml`, then run `python3 tools/check_i18n.py`. The detailed messages of the JSON parser ("unexpected end"…) stay in English: they are diagnostics for the author of the server script. The sample texts of the `server/` scripts are in French, as are `PROTOCOL.md` and `server/README.md`.
+The app texts are in `app/src/main/res/values/strings.xml` (English, the default language) and seven `values-*` folders: `fr`, `es`, `de`, `it`, `pt`, `ar` and `zh-rCN`. The slogan is `translatable="false"` and must stay byte-for-byte identical in every locale: `Give your SSH session a smart and fancy look !`. To add a language: copy `values/strings.xml` to `values-xx/`, translate it, add `<locale android:name="xx" />` to `res/xml/locales_config.xml`, add its code to `org.tuxssh.i18n.AppLanguage`, then run `python3 tools/check_i18n.py`. The detailed messages of the JSON parser ("unexpected end"…) stay in English: they are diagnostics for the author of the server script. The sample texts of the `server/` scripts are in French, as are `PROTOCOL.md` and `server/README.md`.
 
 ## Tests outside Android
 
-The protocol core (`app/src/main/kotlin/org/sshmask/core/`, with no Android dependency) is tested outside Android:
+The protocol core (`app/src/main/kotlin/org/tuxssh/core/`, with no Android dependency) is tested outside Android:
 
 - `tools/CoreSelfTest.kt`: JSON parsing, stream splitting, ANSI terminal, elements, collection of typed values, titles, oversized block, tab switching, detection of encrypted keys;
 - `tools/Conformance.kt` + `tools/scenarios/*.steps`: plays click scenarios against a server script **through the app's real core**, as the phone would, and checks what is displayed;
-- `tools/check_i18n.py`: checks that the three translation files (`res/values`, `values-fr`, `values-es`) have the same texts and parameters, that every `R.string.xxx` in the code exists, and that no text was left hard-coded in the interface;
+- `tools/check_i18n.py`: checks that the eight translation files have the same keys and parameters, that the slogan is identical everywhere, that every `R.string.xxx` in the code exists, and that no text was left hard-coded in the interface;
 - `tools/check_imports.py`: spots missing Compose imports in the Android code (which cannot be compiled outside Android Studio);
 - `tools/reflow_md.py`: removes needless line breaks from Markdown files;
 - `tools/coverage.py`: measures, on the raw output of the three `demo_complete` scripts, that **every case of `PROTOCOL.md`** is emitted;
@@ -109,7 +112,7 @@ The protocol core (`app/src/main/kotlin/org/sshmask/core/`, with no Android depe
 
 ```
 bash tools/run_demos.sh        # with kotlinc in the PATH; otherwise see the script header
-kotlinc app/src/main/kotlin/org/sshmask/core/*.kt tools/CoreSelfTest.kt -d out && kotlin -cp out CoreSelfTestKt
+kotlinc app/src/main/kotlin/org/tuxssh/core/*.kt tools/CoreSelfTest.kt -d out && kotlin -cp out CoreSelfTestKt
 ```
 
 Each tool has its own `main`: compile them separately, with the core sources. These tests do not cover the Compose interface or the SSH layer, which can only be checked on a phone.

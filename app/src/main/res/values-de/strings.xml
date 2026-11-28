@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deutsch. Texts of the TuxedoSSH app. Keep every locale in sync (tools/check_i18n.py). -->
+<resources>
+    <string name="app_name" translatable="false">TuxedoSSH</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_connect">Verbinden</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_duplicate">Duplizieren</string>
+    <string name="action_create_shortcut">Verknüpfung erstellen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_delete_ellipsis">Löschen…</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_back">Zurück</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="action_confirm">Bestätigen</string>
+    <string name="copy_word">Kopie</string>
+    <string name="shortcut_failed">Verknüpfung nicht erstellt: Ihr Launcher erlaubt dies nicht, oder die Berechtigung „Verknüpfungen erstellen“ ist verweigert (Android-Einstellungen &gt; Apps &gt; TuxedoSSH &gt; Berechtigungen).</string>
+    <string name="shortcut_deleted">Verbindung gelöscht</string>
+    <string name="profiles_empty_title">Keine Verbindungen gespeichert.</string>
+    <string name="profiles_empty_hint">Tippen Sie auf „+“, um einen SSH-Server hinzuzufügen.</string>
+    <string name="secret_key_passphrase">Passphrase des Schlüssels</string>
+    <string name="secret_password">Passwort</string>
+    <string name="secret_reconnect_title">Erneut verbinden</string>
+    <string name="delete_conn_title">Diese Verbindung löschen?</string>
+    <string name="delete_conn_message">„%1$s“ wird von diesem Gerät gelöscht, zusammen mit dem importierten privaten Schlüssel. Der Server wird nicht verändert.</string>
+    <string name="auth_key">Schlüssel</string>
+    <string name="auth_password">Passwort</string>
+    <string name="col_name">Name</string>
+    <string name="col_host">Host</string>
+    <string name="col_port">Port</string>
+    <string name="col_user">Benutzer</string>
+    <string name="col_auth">Authentifizierung</string>
+    <string name="col_command">Befehl</string>
+    <string name="edit_title_new">Neue Verbindung</string>
+    <string name="edit_title_edit">Verbindung bearbeiten</string>
+    <string name="field_name">Name (optional)</string>
+    <string name="field_host">Host (Name oder IP-Adresse)</string>
+    <string name="field_port">Port</string>
+    <string name="field_user">Benutzer</string>
+    <string name="auth_section">Authentifizierung</string>
+    <string name="auth_password_option">Passwort (bei jeder Verbindung abgefragt)</string>
+    <string name="auth_key_option">Privater Schlüssel</string>
+    <string name="key_imported">Importierter Schlüssel: %1$s</string>
+    <string name="key_none">Kein Schlüssel importiert</string>
+    <string name="key_import_button">Schlüsseldatei importieren…</string>
+    <string name="key_help">Unterstützte Formate: PEM und OpenSSH (id_rsa, id_ecdsa, id_ed25519). Ist der Schlüssel durch eine Passphrase geschützt, wird sie bei jeder Verbindung abgefragt und nie gespeichert; andernfalls verbindet die App direkt.</string>
+    <string name="import_failed">Import fehlgeschlagen</string>
+    <string name="icon_section">Symbol</string>
+    <string name="icon_field">Zeichen oder Emoji</string>
+    <string name="icon_hint">Leer = kleines Terminal. Wählen Sie unten oder geben Sie ein eigenes Zeichen ein.</string>
+    <string name="after_connect">Nach der Verbindung</string>
+    <string name="start_command_label">Befehl zum Ausführen (optional)</string>
+    <string name="start_command_placeholder">z. B. bash ~/salut.sh</string>
+    <string name="start_command_help">Wird direkt nach der Verbindung in die Shell eingegeben, als würden Sie tippen. Um die Sitzung nach Ende des Skripts zu schließen, beginnen Sie mit „exec“ (z. B. exec bash ~/salut.sh).</string>
+    <string name="err_host_required">Der Host ist erforderlich</string>
+    <string name="err_user_required">Der Benutzer ist erforderlich</string>
+    <string name="err_port_invalid">Ungültiger Port (1 bis 65535)</string>
+    <string name="err_key_required">Importieren Sie einen privaten Schlüssel oder wählen Sie das Passwort</string>
+    <string name="delete_this_connection">Diese Verbindung löschen</string>
+    <string name="delete_confirm_title">Löschen?</string>
+    <string name="delete_confirm_message">Die Verbindung „%1$s“ und ihr importierter Schlüssel werden gelöscht.</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="display_section">Verbindungsanzeige</string>
+    <string name="view_list">Liste</string>
+    <string name="view_list_hint">Eine Zeile pro Verbindung: Name, Adresse und Authentifizierungsmethode</string>
+    <string name="view_details">Details</string>
+    <string name="view_details_hint">Tabelle: Name, Host, Port, Benutzer, Authentifizierung und Befehl</string>
+    <string name="view_tiles">Kacheln</string>
+    <string name="view_tiles_hint">Karten mit Symbol, Name und Adresse, in mehreren Spalten</string>
+    <string name="view_icons">Große Symbole</string>
+    <string name="view_icons_hint">Raster großer Symbole mit dem Namen darunter</string>
+    <string name="view_small">Kleine Symbole</string>
+    <string name="view_small_hint">Kompaktes Raster, praktisch bei vielen Verbindungen</string>
+    <string name="autoswitch_section">Automatischer Wechsel</string>
+    <string name="autoswitch_delay_label">Zeit ohne JSON vor dem Reiter „Roh“ (Sekunden)</string>
+    <string name="autoswitch_delay_support">0 = nie wechseln. Aktueller Wert: %1$d s</string>
+    <string name="return_on_json">Zum Reiter „Interpretiert“ zurückkehren</string>
+    <string name="return_on_json_hint">Wenn ein gültiger JSON-Block eintrifft, während der Reiter „Roh“ angezeigt wird</string>
+    <string name="terminal_section">Terminal</string>
+    <string name="font_label">Schriftgröße des Reiters „Roh“ (8 bis 30)</string>
+    <string name="cols_label">Breite des Pseudo-Terminals (Spalten, 40 bis 250)</string>
+    <string name="cols_support">Wird bei der nächsten Verbindung angewendet</string>
+    <string name="backup_section">Sicherung der Verbindungen</string>
+    <string name="backup_text">Beim Deinstallieren der App werden die Verbindungen gelöscht. Speichern Sie sie in einer Datei, um sie nach einer Neuinstallation wiederherzustellen (ein Update über die alte Version verliert nichts). Beim Import werden die Verbindungen aus der Datei hinzugefügt, ohne vorhandene zu verändern.</string>
+    <string name="backup_export">Exportieren…</string>
+    <string name="backup_import">Importieren…</string>
+    <string name="backup_dialog_title">Verbindungen sichern</string>
+    <string name="backup_include_keys">Importierte private Schlüssel einschließen</string>
+    <string name="backup_keys_warning">Die Schlüssel stehen IM KLARTEXT in der Datei: bewahren Sie sie sicher auf (niemals in einem geteilten oder synchronisierten Ordner ohne Schutz). Ohne sie müssen Sie jeden Schlüssel nach der Wiederherstellung erneut importieren.</string>
+    <string name="backup_choose_file">Datei wählen…</string>
+    <string name="backup_saved">Sicherung gespeichert: %1$d Verbindung(en).</string>
+    <string name="backup_saved_keys">Sicherung gespeichert: %1$d Verbindung(en), inklusive Schlüssel.</string>
+    <string name="backup_failed">Sicherung fehlgeschlagen: %1$s</string>
+    <string name="import_added">Verbindungen importiert: %1$d.</string>
+    <string name="import_skipped">Bereits vorhanden: %1$d.</string>
+    <string name="import_keys_missing">Verbindungen mit einem Schlüssel, der nicht in der Datei ist: %1$d. Importieren Sie den Schlüssel in jeder erneut.</string>
+    <string name="import_error">Import fehlgeschlagen: %1$s</string>
+    <string name="err_cannot_open_file">Datei kann nicht geöffnet werden</string>
+    <string name="err_cannot_write_file">Datei kann nicht geschrieben werden</string>
+    <string name="err_file_too_big">Datei zu groß</string>
+    <string name="err_key_too_big">Datei zu groß für einen privaten Schlüssel</string>
+    <string name="err_not_a_key">Diese Datei sieht nicht wie ein PEM/OpenSSH-Privatschlüssel aus (PuTTY-.ppk-Dateien werden nicht unterstützt)</string>
+    <string name="err_key_missing">Privater Schlüssel nicht gefunden (in der Verbindung erneut importieren)</string>
+    <string name="key_default_label">Schlüssel</string>
+    <string name="session_default_title">Sitzung</string>
+    <string name="state_connecting">Verbindung wird hergestellt…</string>
+    <string name="state_connected">Verbunden</string>
+    <string name="state_closed">Getrennt</string>
+    <string name="tab_interpreted">Interpretiert</string>
+    <string name="tab_raw">Roh</string>
+    <string name="restart_title">Verbindung neu starten?</string>
+    <string name="restart_message">Die aktuelle Sitzung wird geschlossen (laufende Programme werden unterbrochen), dann beginnt eine neue Sitzung von vorn.</string>
+    <string name="restart_button">Neu starten</string>
+    <string name="reconnect_button">Erneut verbinden</string>
+    <string name="connecting_body">Verbindung wird hergestellt…</string>
+    <string name="waiting_json">Warte auf JSON…</string>
+    <string name="command_placeholder">Befehl…</string>
+    <string name="send_button">Senden</string>
+    <string name="key_esc">Esc</string>
+    <string name="hostkey_title_changed">⚠ Host-Schlüssel geändert</string>
+    <string name="hostkey_title_new">Neuer Host</string>
+    <string name="hostkey_msg_changed">Der Schlüssel von %1$s hat sich SEIT der letzten Verbindung GEÄNDERT. Das kann eine Neuinstallation des Servers bedeuten, aber auch eine Abfangattacke.
+
+</string>
+    <string name="hostkey_msg_first">Erste Verbindung zu %1$s.
+
+</string>
+    <string name="hostkey_details">Algorithmus: %1$s
+Fingerabdruck:
+%2$s
+
+Vergleichen Sie ihn mit dem des Servers (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub).</string>
+    <string name="hostkey_accept_new">Neuen Schlüssel akzeptieren</string>
+    <string name="hostkey_trust">Vertrauen</string>
+    <string name="hostkey_refuse">Ablehnen</string>
+    <string name="widget_confirm_default">Diese Aktion bestätigen?</string>
+    <string name="widget_unknown">(unbekanntes Element: %1$s)</string>
+    <string name="widget_no_type">kein Typ</string>
+    <string name="widget_choose">Wählen…</string>
+    <string name="err_no_key">Kein privater Schlüssel für diese Verbindung</string>
+    <string name="err_session_ended">Die Sitzung ist beendet</string>
+    <string name="err_hostkey_rejected">Host-Schlüssel abgelehnt</string>
+    <string name="err_server_refused_auth">Authentifizierung vom Server abgelehnt</string>
+    <string name="err_host_not_found">Host nicht gefunden: %1$s</string>
+    <string name="err_cannot_connect">Verbindung zu %1$s:%2$d nicht möglich</string>
+    <string name="err_no_route">Keine Route zu %1$s</string>
+    <string name="err_timeout">Zeitüberschreitung bei Verbindung zu %1$s:%2$d</string>
+    <string name="core_block_too_large">JSON-Block ignoriert (zu groß: %1$d Zeichen)</string>
+    <string name="core_invalid_log">ungültiger JSON-Block: %1$s</string>
+    <string name="core_invalid_title">Ungültiger JSON-Block</string>
+    <string name="core_must_be_object">der Block muss ein JSON-Objekt sein</string>
+    <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
+    <string name="action_debug_connect">Debug-Verbindung</string>
+    <string name="action_debug_mode">Debug-Modus</string>
+    <string name="action_normal_mode">Normaler Modus</string>
+    <string name="language_section">Sprache</string>
+    <string name="language_system">System</string>
+    <string name="language_hint">Wird sofort angewendet. „System“ folgt der Gerätesprache.</string>
+    <string name="debug_mode">Debug-Modus</string>
+    <string name="copy_all">Alles kopieren</string>
+    <string name="copied_raw">Reiter „Roh“ in die Zwischenablage kopiert.</string>
+    <string name="nothing_to_copy">Nichts zum Kopieren.</string>
+</resources>

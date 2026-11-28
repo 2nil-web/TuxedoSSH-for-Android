@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Español. Texts of the SshMask app. Keep the three files in sync (tools/check_i18n.py). -->
+<!-- Español. Texts of the TuxedoSSH app. Keep every locale in sync (tools/check_i18n.py). -->
 <resources>
-    <string name="app_name" translatable="false">SshMask</string>
+    <string name="app_name" translatable="false">TuxedoSSH</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_connect">Conectar</string>
     <string name="action_edit">Editar</string>
@@ -15,7 +15,7 @@
     <string name="action_settings">Ajustes</string>
     <string name="action_confirm">Confirmar</string>
     <string name="copy_word">copia</string>
-    <string name="shortcut_failed">No se pudo crear el acceso directo: su launcher no lo permite, o el permiso «Crear accesos directos» está denegado (Ajustes de Android &gt; Aplicaciones &gt; SshMask &gt; Permisos).</string>
+    <string name="shortcut_failed">No se pudo crear el acceso directo: su launcher no lo permite, o el permiso «Crear accesos directos» está denegado (Ajustes de Android &gt; Aplicaciones &gt; TuxedoSSH &gt; Permisos).</string>
     <string name="shortcut_deleted">Conexión eliminada</string>
     <string name="profiles_empty_title">Ninguna conexión guardada.</string>
     <string name="profiles_empty_hint">Pulse «+» para añadir un servidor SSH.</string>
@@ -142,4 +142,15 @@
     <string name="core_invalid_log">bloque JSON no válido: %1$s</string>
     <string name="core_invalid_title">Bloque JSON no válido</string>
     <string name="core_must_be_object">el bloque debe ser un objeto JSON</string>
+    <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
+    <string name="action_debug_connect">Conectar en modo depuración</string>
+    <string name="action_debug_mode">Modo depuración</string>
+    <string name="action_normal_mode">Modo normal</string>
+    <string name="language_section">Idioma</string>
+    <string name="language_system">Sistema</string>
+    <string name="language_hint">Se aplica de inmediato. «Sistema» sigue el idioma del dispositivo.</string>
+    <string name="debug_mode">Modo depuración</string>
+    <string name="copy_all">Copiar todo</string>
+    <string name="copied_raw">Pestaña sin procesar copiada al portapapeles.</string>
+    <string name="nothing_to_copy">Nada que copiar.</string>
 </resources>

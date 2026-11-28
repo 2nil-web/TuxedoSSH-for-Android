@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- العربية. Texts of the TuxedoSSH app. Keep every locale in sync (tools/check_i18n.py). -->
+<resources>
+    <string name="app_name" translatable="false">TuxedoSSH</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_connect">اتصال</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_duplicate">تكرار</string>
+    <string name="action_create_shortcut">إنشاء اختصار</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_delete_ellipsis">حذف…</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_confirm">تأكيد</string>
+    <string name="copy_word">نسخ</string>
+    <string name="shortcut_failed">لم يتم إنشاء الاختصار: المشغّل لا يسمح بذلك، أو أن إذن «إنشاء اختصارات» مرفوض (إعدادات Android &gt; التطبيقات &gt; TuxedoSSH &gt; الأذونات).</string>
+    <string name="shortcut_deleted">تم حذف الاتصال</string>
+    <string name="profiles_empty_title">لا توجد اتصالات محفوظة.</string>
+    <string name="profiles_empty_hint">اضغط على «+» لإضافة خادم SSH.</string>
+    <string name="secret_key_passphrase">عبارة مرور المفتاح</string>
+    <string name="secret_password">كلمة المرور</string>
+    <string name="secret_reconnect_title">إعادة الاتصال</string>
+    <string name="delete_conn_title">حذف هذا الاتصال؟</string>
+    <string name="delete_conn_message">سيتم حذف «%1$s» من هذا الهاتف، مع المفتاح الخاص المستورد. الخادم نفسه لا يتغير.</string>
+    <string name="auth_key">مفتاح</string>
+    <string name="auth_password">كلمة مرور</string>
+    <string name="col_name">الاسم</string>
+    <string name="col_host">المضيف</string>
+    <string name="col_port">المنفذ</string>
+    <string name="col_user">المستخدم</string>
+    <string name="col_auth">المصادقة</string>
+    <string name="col_command">الأمر</string>
+    <string name="edit_title_new">اتصال جديد</string>
+    <string name="edit_title_edit">تعديل الاتصال</string>
+    <string name="field_name">الاسم (اختياري)</string>
+    <string name="field_host">المضيف (الاسم أو عنوان IP)</string>
+    <string name="field_port">المنفذ</string>
+    <string name="field_user">المستخدم</string>
+    <string name="auth_section">المصادقة</string>
+    <string name="auth_password_option">كلمة المرور (تُطلب عند كل اتصال)</string>
+    <string name="auth_key_option">مفتاح خاص</string>
+    <string name="key_imported">المفتاح المستورد: %1$s</string>
+    <string name="key_none">لا يوجد مفتاح مستورد</string>
+    <string name="key_import_button">استيراد ملف مفتاح…</string>
+    <string name="key_help">الصيغ المدعومة: PEM و OpenSSH (id_rsa، id_ecdsa، id_ed25519). إذا كان المفتاح محميًا بعبارة مرور، تُطلب عند كل اتصال ولا تُحفظ أبدًا؛ وإلا فالاتصال مباشر.</string>
+    <string name="import_failed">فشل الاستيراد</string>
+    <string name="icon_section">الأيقونة</string>
+    <string name="icon_field">حرف أو رمز تعبيري</string>
+    <string name="icon_hint">فارغ = طرفية صغيرة. اختر من الأسفل أو اكتب رمزك الخاص.</string>
+    <string name="after_connect">بعد الاتصال</string>
+    <string name="start_command_label">الأمر المراد تشغيله (اختياري)</string>
+    <string name="start_command_placeholder">مثلاً bash ~/salut.sh</string>
+    <string name="start_command_help">يُكتب في الصدفة مباشرة بعد الاتصال، كما لو كان من لوحة المفاتيح. لإغلاق الجلسة عند انتهاء السكربت، ابدأ بـ «exec» (مثل exec bash ~/salut.sh).</string>
+    <string name="err_host_required">المضيف مطلوب</string>
+    <string name="err_user_required">المستخدم مطلوب</string>
+    <string name="err_port_invalid">منفذ غير صالح (1 إلى 65535)</string>
+    <string name="err_key_required">استورد مفتاحًا خاصًا أو اختر كلمة المرور</string>
+    <string name="delete_this_connection">حذف هذا الاتصال</string>
+    <string name="delete_confirm_title">حذف؟</string>
+    <string name="delete_confirm_message">سيتم حذف الاتصال «%1$s» ومفتاحه المستورد.</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="display_section">عرض الاتصالات</string>
+    <string name="view_list">قائمة</string>
+    <string name="view_list_hint">سطر لكل اتصال: الاسم والعنوان وطريقة المصادقة</string>
+    <string name="view_details">تفاصيل</string>
+    <string name="view_details_hint">جدول: الاسم، المضيف، المنفذ، المستخدم، المصادقة، الأمر</string>
+    <string name="view_tiles">مربعات</string>
+    <string name="view_tiles_hint">بطاقات بأيقونة واسم وعنوان، في عدة أعمدة</string>
+    <string name="view_icons">أيقونات كبيرة</string>
+    <string name="view_icons_hint">شبكة من الأيقونات الكبيرة مع الاسم تحتها</string>
+    <string name="view_small">أيقونات صغيرة</string>
+    <string name="view_small_hint">شبكة مدمجة، مفيدة مع العديد من الاتصالات</string>
+    <string name="autoswitch_section">التبديل التلقائي</string>
+    <string name="autoswitch_delay_label">الوقت بدون JSON قبل علامة «الخام» (ثوانٍ)</string>
+    <string name="autoswitch_delay_support">0 = عدم التبديل أبدًا. القيمة الحالية: %1$d ث</string>
+    <string name="return_on_json">العودة إلى علامة «المُفسَّرة»</string>
+    <string name="return_on_json_hint">عند وصول كتلة JSON صالحة أثناء عرض علامة «الخام»</string>
+    <string name="terminal_section">الطرفية</string>
+    <string name="font_label">حجم خط علامة «الخام» (8 إلى 30)</string>
+    <string name="cols_label">عرض الطرفية الافتراضية (أعمدة، 40 إلى 250)</string>
+    <string name="cols_support">يُطبَّق في الاتصال التالي</string>
+    <string name="backup_section">نسخ احتياطي للاتصالات</string>
+    <string name="backup_text">إلغاء تثبيت التطبيق يحذف الاتصالات. احفظها في ملف لاستعادتها بعد تثبيت جديد (التحديث فوق الإصدار القديم لا يفقد شيئًا). الاستيراد يضيف اتصالات الملف دون تغيير الموجودة بالفعل.</string>
+    <string name="backup_export">تصدير…</string>
+    <string name="backup_import">استيراد…</string>
+    <string name="backup_dialog_title">نسخ الاتصالات احتياطيًا</string>
+    <string name="backup_include_keys">تضمين المفاتيح الخاصة المستوردة</string>
+    <string name="backup_keys_warning">تُكتب المفاتيح بنص صريح في الملف: احفظه في مكان آمن (أبدًا في مجلد مشترك أو متزامن دون حماية). بدونها، ستحتاج إلى إعادة استيراد كل مفتاح بعد الاستعادة.</string>
+    <string name="backup_choose_file">اختر الملف…</string>
+    <string name="backup_saved">تم حفظ النسخة الاحتياطية: %1$d اتصال(ات).</string>
+    <string name="backup_saved_keys">تم حفظ النسخة الاحتياطية: %1$d اتصال(ات)، مع المفاتيح.</string>
+    <string name="backup_failed">فشل النسخ الاحتياطي: %1$s</string>
+    <string name="import_added">تم استيراد اتصالات: %1$d.</string>
+    <string name="import_skipped">موجودة بالفعل: %1$d.</string>
+    <string name="import_keys_missing">اتصالات تستخدم مفتاحًا غير موجود في الملف: %1$d. أعد استيراد المفتاح في كل منها.</string>
+    <string name="import_error">فشل الاستيراد: %1$s</string>
+    <string name="err_cannot_open_file">لا يمكن فتح الملف</string>
+    <string name="err_cannot_write_file">لا يمكن الكتابة إلى الملف</string>
+    <string name="err_file_too_big">الملف كبير جدًا</string>
+    <string name="err_key_too_big">الملف كبير جدًا بالنسبة لمفتاح خاص</string>
+    <string name="err_not_a_key">لا يبدو هذا الملف مفتاحًا خاصًا PEM/OpenSSH (ملفات PuTTY .ppk غير مدعومة)</string>
+    <string name="err_key_missing">المفتاح الخاص غير موجود (أعد استيراده في الاتصال)</string>
+    <string name="key_default_label">مفتاح</string>
+    <string name="session_default_title">جلسة</string>
+    <string name="state_connecting">جارٍ الاتصال…</string>
+    <string name="state_connected">متصل</string>
+    <string name="state_closed">غير متصل</string>
+    <string name="tab_interpreted">مُفسَّرة</string>
+    <string name="tab_raw">خام</string>
+    <string name="restart_title">إعادة تشغيل الاتصال؟</string>
+    <string name="restart_message">ستُغلق الجلسة الحالية (ستُقاطع البرامج التي تعمل فيها)، ثم تبدأ جلسة جديدة من البداية.</string>
+    <string name="restart_button">إعادة تشغيل</string>
+    <string name="reconnect_button">إعادة الاتصال</string>
+    <string name="connecting_body">جارٍ الاتصال…</string>
+    <string name="waiting_json">في انتظار JSON…</string>
+    <string name="command_placeholder">أمر…</string>
+    <string name="send_button">إرسال</string>
+    <string name="key_esc">Esc</string>
+    <string name="hostkey_title_changed">⚠ تغيّر مفتاح المضيف</string>
+    <string name="hostkey_title_new">مضيف جديد</string>
+    <string name="hostkey_msg_changed">تغيّر مفتاح %1$s منذ آخر اتصال. قد يعني هذا إعادة تثبيت الخادم، لكنه قد يعني أيضًا اعتراضًا للاتصال.
+
+</string>
+    <string name="hostkey_msg_first">أول اتصال بـ %1$s.
+
+</string>
+    <string name="hostkey_details">الخوارزمية: %1$s
+البصمة:
+%2$s
+
+قارنها ببصمة الخادم (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub).</string>
+    <string name="hostkey_accept_new">قبول المفتاح الجديد</string>
+    <string name="hostkey_trust">ثقة</string>
+    <string name="hostkey_refuse">رفض</string>
+    <string name="widget_confirm_default">تأكيد هذا الإجراء؟</string>
+    <string name="widget_unknown">(عنصر غير معروف: %1$s)</string>
+    <string name="widget_no_type">بدون نوع</string>
+    <string name="widget_choose">اختر…</string>
+    <string name="err_no_key">لا يوجد مفتاح خاص مرتبط بهذا الاتصال</string>
+    <string name="err_session_ended">انتهت الجلسة</string>
+    <string name="err_hostkey_rejected">تم رفض مفتاح المضيف</string>
+    <string name="err_server_refused_auth">رفض الخادم المصادقة</string>
+    <string name="err_host_not_found">المضيف غير موجود: %1$s</string>
+    <string name="err_cannot_connect">لا يمكن الاتصال بـ %1$s:%2$d</string>
+    <string name="err_no_route">لا يوجد مسار إلى %1$s</string>
+    <string name="err_timeout">انتهت مهلة الاتصال بـ %1$s:%2$d</string>
+    <string name="core_block_too_large">تم تجاهل كتلة JSON (كبيرة جدًا: %1$d حرفًا)</string>
+    <string name="core_invalid_log">كتلة JSON غير صالحة: %1$s</string>
+    <string name="core_invalid_title">كتلة JSON غير صالحة</string>
+    <string name="core_must_be_object">يجب أن تكون الكتلة كائن JSON</string>
+    <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
+    <string name="action_debug_connect">اتصال في وضع التشخيص</string>
+    <string name="action_debug_mode">وضع التشخيص</string>
+    <string name="action_normal_mode">الوضع العادي</string>
+    <string name="language_section">اللغة</string>
+    <string name="language_system">النظام</string>
+    <string name="language_hint">يُطبَّق فورًا. «النظام» يتبع لغة الجهاز.</string>
+    <string name="debug_mode">وضع التشخيص</string>
+    <string name="copy_all">نسخ الكل</string>
+    <string name="copied_raw">تم نسخ علامة «الخام» إلى الحافظة.</string>
+    <string name="nothing_to_copy">لا شيء للنسخ.</string>
+</resources>

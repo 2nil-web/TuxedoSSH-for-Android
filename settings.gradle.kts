@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SshMask"
+rootProject.name = "TuxedoSSH"
 include(":app")

@@ -13,14 +13,14 @@ OUT=${OUT:-build-tests}
 mkdir -p "$OUT/raw"
 
 if command -v kotlinc >/dev/null 2>&1; then
-  kotlinc -nowarn app/src/main/kotlin/org/sshmask/core/*.kt tools/Conformance.kt -d "$OUT/conf" 2>&1 | grep -v '^warning' || true
+  kotlinc -nowarn app/src/main/kotlin/org/tuxssh/core/*.kt tools/Conformance.kt -d "$OUT/conf" 2>&1 | grep -v '^warning' || true
   RUN=(kotlin -cp "$OUT/conf" ConformanceKt)
 else
   : "${KOTLIN_CP:?kotlinc introuvable : définissez KOTLIN_CP (voir en-tête du script)}"
   : "${STDLIB:?définissez STDLIB (chemin de kotlin-stdlib.jar)}"
   mkdir -p "$OUT/conf"
   java -cp "$KOTLIN_CP" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -cp "$STDLIB" \
-       -d "$OUT/conf" app/src/main/kotlin/org/sshmask/core/*.kt tools/Conformance.kt 2>&1 | grep -v '^warning' || true
+       -d "$OUT/conf" app/src/main/kotlin/org/tuxssh/core/*.kt tools/Conformance.kt 2>&1 | grep -v '^warning' || true
   RUN=(java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp "$OUT/conf:$STDLIB" ConformanceKt)
 fi
 

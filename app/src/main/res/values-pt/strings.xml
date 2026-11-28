@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português. Texts of the TuxedoSSH app. Keep every locale in sync (tools/check_i18n.py). -->
+<resources>
+    <string name="app_name" translatable="false">TuxedoSSH</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_connect">Ligar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_duplicate">Duplicar</string>
+    <string name="action_create_shortcut">Criar atalho</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_delete_ellipsis">Eliminar…</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_settings">Definições</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="copy_word">cópia</string>
+    <string name="shortcut_failed">Atalho não criado: o launcher não o permite, ou a permissão «Criar atalhos» está negada (Definições Android &gt; Aplicações &gt; TuxedoSSH &gt; Permissões).</string>
+    <string name="shortcut_deleted">Ligação eliminada</string>
+    <string name="profiles_empty_title">Nenhuma ligação guardada.</string>
+    <string name="profiles_empty_hint">Toque em «+» para adicionar um servidor SSH.</string>
+    <string name="secret_key_passphrase">Passphrase da chave</string>
+    <string name="secret_password">Palavra-passe</string>
+    <string name="secret_reconnect_title">Religar</string>
+    <string name="delete_conn_title">Eliminar esta ligação?</string>
+    <string name="delete_conn_message">«%1$s» será removida deste telemóvel, juntamente com a chave privada importada. O servidor não é alterado.</string>
+    <string name="auth_key">chave</string>
+    <string name="auth_password">palavra-passe</string>
+    <string name="col_name">Nome</string>
+    <string name="col_host">Anfitrião</string>
+    <string name="col_port">Porta</string>
+    <string name="col_user">Utilizador</string>
+    <string name="col_auth">Autenticação</string>
+    <string name="col_command">Comando</string>
+    <string name="edit_title_new">Nova ligação</string>
+    <string name="edit_title_edit">Editar ligação</string>
+    <string name="field_name">Nome (opcional)</string>
+    <string name="field_host">Anfitrião (nome ou endereço IP)</string>
+    <string name="field_port">Porta</string>
+    <string name="field_user">Utilizador</string>
+    <string name="auth_section">Autenticação</string>
+    <string name="auth_password_option">Palavra-passe (pedida em cada ligação)</string>
+    <string name="auth_key_option">Chave privada</string>
+    <string name="key_imported">Chave importada: %1$s</string>
+    <string name="key_none">Nenhuma chave importada</string>
+    <string name="key_import_button">Importar um ficheiro de chave…</string>
+    <string name="key_help">Formatos suportados: PEM e OpenSSH (id_rsa, id_ecdsa, id_ed25519). Se a chave estiver protegida por passphrase, ela é pedida em cada ligação e nunca é guardada; caso contrário, a ligação é direta.</string>
+    <string name="import_failed">Falha na importação</string>
+    <string name="icon_section">Ícone</string>
+    <string name="icon_field">Carácter ou emoji</string>
+    <string name="icon_hint">Vazio = pequeno terminal. Escolha abaixo ou escreva o seu.</string>
+    <string name="after_connect">Após a ligação</string>
+    <string name="start_command_label">Comando a executar (opcional)</string>
+    <string name="start_command_placeholder">ex. bash ~/salut.sh</string>
+    <string name="start_command_help">Digitado na shell logo após a ligação, como ao teclado. Para fechar a sessão quando o script termina, comece com «exec» (ex. exec bash ~/salut.sh).</string>
+    <string name="err_host_required">O anfitrião é obrigatório</string>
+    <string name="err_user_required">O utilizador é obrigatório</string>
+    <string name="err_port_invalid">Porta inválida (1 a 65535)</string>
+    <string name="err_key_required">Importe uma chave privada ou escolha a palavra-passe</string>
+    <string name="delete_this_connection">Eliminar esta ligação</string>
+    <string name="delete_confirm_title">Eliminar?</string>
+    <string name="delete_confirm_message">A ligação «%1$s» e a sua chave importada serão eliminadas.</string>
+    <string name="settings_title">Definições</string>
+    <string name="display_section">Visualização das ligações</string>
+    <string name="view_list">Lista</string>
+    <string name="view_list_hint">Uma linha por ligação: nome, endereço e método de autenticação</string>
+    <string name="view_details">Detalhes</string>
+    <string name="view_details_hint">Tabela: nome, anfitrião, porta, utilizador, autenticação e comando</string>
+    <string name="view_tiles">Mosaicos</string>
+    <string name="view_tiles_hint">Cartões com ícone, nome e endereço, em várias colunas</string>
+    <string name="view_icons">Ícones grandes</string>
+    <string name="view_icons_hint">Grelha de ícones grandes com o nome por baixo</string>
+    <string name="view_small">Ícones pequenos</string>
+    <string name="view_small_hint">Grelha compacta, útil com muitas ligações</string>
+    <string name="autoswitch_section">Mudança automática</string>
+    <string name="autoswitch_delay_label">Tempo sem JSON antes do separador Bruto (segundos)</string>
+    <string name="autoswitch_delay_support">0 = nunca mudar. Valor atual: %1$d s</string>
+    <string name="return_on_json">Voltar ao separador Interpretado</string>
+    <string name="return_on_json_hint">Quando chega um bloco JSON válido enquanto o separador Bruto está visível</string>
+    <string name="terminal_section">Terminal</string>
+    <string name="font_label">Tamanho da fonte do separador Bruto (8 a 30)</string>
+    <string name="cols_label">Largura do pseudoterminal (colunas, 40 a 250)</string>
+    <string name="cols_support">Aplicada na próxima ligação</string>
+    <string name="backup_section">Cópia de segurança das ligações</string>
+    <string name="backup_text">Desinstalar a aplicação apaga as ligações. Guarde-as num ficheiro para as recuperar após uma nova instalação (atualizar sobre a versão antiga não perde nada). Importar acrescenta as ligações do ficheiro sem tocar nas já existentes.</string>
+    <string name="backup_export">Exportar…</string>
+    <string name="backup_import">Importar…</string>
+    <string name="backup_dialog_title">Guardar ligações</string>
+    <string name="backup_include_keys">Incluir as chaves privadas importadas</string>
+    <string name="backup_keys_warning">As chaves são escritas EM TEXTO SIMPLES no ficheiro: guarde-o num local seguro (nunca numa pasta partilhada ou sincronizada sem proteção). Sem elas, terá de reimportar cada chave após a restauração.</string>
+    <string name="backup_choose_file">Escolher ficheiro…</string>
+    <string name="backup_saved">Cópia guardada: %1$d ligação(ões).</string>
+    <string name="backup_saved_keys">Cópia guardada: %1$d ligação(ões), chaves incluídas.</string>
+    <string name="backup_failed">Falha na cópia de segurança: %1$s</string>
+    <string name="import_added">Ligações importadas: %1$d.</string>
+    <string name="import_skipped">Já existentes: %1$d.</string>
+    <string name="import_keys_missing">Ligações que usam uma chave ausente do ficheiro: %1$d. Reimporte a chave em cada uma.</string>
+    <string name="import_error">Falha na importação: %1$s</string>
+    <string name="err_cannot_open_file">Não é possível abrir o ficheiro</string>
+    <string name="err_cannot_write_file">Não é possível escrever o ficheiro</string>
+    <string name="err_file_too_big">Ficheiro demasiado grande</string>
+    <string name="err_key_too_big">Ficheiro demasiado grande para uma chave privada</string>
+    <string name="err_not_a_key">Este ficheiro não parece uma chave privada PEM/OpenSSH (ficheiros .ppk do PuTTY não são suportados)</string>
+    <string name="err_key_missing">Chave privada não encontrada (reimporte-a na ligação)</string>
+    <string name="key_default_label">chave</string>
+    <string name="session_default_title">Sessão</string>
+    <string name="state_connecting">A ligar…</string>
+    <string name="state_connected">Ligado</string>
+    <string name="state_closed">Desligado</string>
+    <string name="tab_interpreted">Interpretado</string>
+    <string name="tab_raw">Bruto</string>
+    <string name="restart_title">Reiniciar a ligação?</string>
+    <string name="restart_message">A sessão atual será fechada (os programas nela em execução serão interrompidos), depois uma nova sessão começará desde o início.</string>
+    <string name="restart_button">Reiniciar</string>
+    <string name="reconnect_button">Religar</string>
+    <string name="connecting_body">A ligar…</string>
+    <string name="waiting_json">À espera de JSON…</string>
+    <string name="command_placeholder">Comando…</string>
+    <string name="send_button">Enviar</string>
+    <string name="key_esc">Esc</string>
+    <string name="hostkey_title_changed">⚠ Chave do anfitrião alterada</string>
+    <string name="hostkey_title_new">Novo anfitrião</string>
+    <string name="hostkey_msg_changed">A chave de %1$s ALTEROU-SE desde a última ligação. Isto pode indicar uma reinstalação do servidor, mas também uma interceção.
+
+</string>
+    <string name="hostkey_msg_first">Primeira ligação a %1$s.
+
+</string>
+    <string name="hostkey_details">Algoritmo: %1$s
+Impressão digital:
+%2$s
+
+Compare-a com a do servidor (ssh-keygen -lf /etc/ssh/ssh_host_*_key.pub).</string>
+    <string name="hostkey_accept_new">Aceitar a nova chave</string>
+    <string name="hostkey_trust">Confiar</string>
+    <string name="hostkey_refuse">Recusar</string>
+    <string name="widget_confirm_default">Confirmar esta ação?</string>
+    <string name="widget_unknown">(elemento desconhecido: %1$s)</string>
+    <string name="widget_no_type">sem tipo</string>
+    <string name="widget_choose">Escolher…</string>
+    <string name="err_no_key">Nenhuma chave privada associada a esta ligação</string>
+    <string name="err_session_ended">A sessão terminou</string>
+    <string name="err_hostkey_rejected">Chave do anfitrião recusada</string>
+    <string name="err_server_refused_auth">Autenticação recusada pelo servidor</string>
+    <string name="err_host_not_found">Anfitrião não encontrado: %1$s</string>
+    <string name="err_cannot_connect">Não é possível ligar a %1$s:%2$d</string>
+    <string name="err_no_route">Sem rota para %1$s</string>
+    <string name="err_timeout">Tempo esgotado ao contactar %1$s:%2$d</string>
+    <string name="core_block_too_large">Bloco JSON ignorado (demasiado grande: %1$d caracteres)</string>
+    <string name="core_invalid_log">bloco JSON inválido: %1$s</string>
+    <string name="core_invalid_title">Bloco JSON inválido</string>
+    <string name="core_must_be_object">o bloco deve ser um objeto JSON</string>
+    <string name="slogan" translatable="false">Give your SSH session a smart and fancy look !</string>
+    <string name="action_debug_connect">Ligar em modo de depuração</string>
+    <string name="action_debug_mode">Modo de depuração</string>
+    <string name="action_normal_mode">Modo normal</string>
+    <string name="language_section">Idioma</string>
+    <string name="language_system">Sistema</string>
+    <string name="language_hint">Aplica-se de imediato. «Sistema» segue o idioma do dispositivo.</string>
+    <string name="debug_mode">Modo de depuração</string>
+    <string name="copy_all">Copiar tudo</string>
+    <string name="copied_raw">Separador Bruto copiado para a área de transferência.</string>
+    <string name="nothing_to_copy">Nada para copiar.</string>
+</resources>

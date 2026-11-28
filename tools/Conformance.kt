@@ -10,7 +10,7 @@
 //   ? texte attendu                               doit apparaître dans l'état qui suit l'étape précédente
 //   !fin                                          le processus doit être terminé (code de sortie affiché)
 //   # commentaire
-import org.sshmask.core.*
+import org.tuxssh.core.*
 import java.io.File
 import java.io.IOException
 import java.io.InputStreamReader

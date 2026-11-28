@@ -1,10 +1,10 @@
 # Exemples serveur (bash, Python, Node.js)
 
-Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'application SshMask (voir [`../PROTOCOL.md`](../PROTOCOL.md)). Chaque langage a la même organisation et les mêmes exemples :
+Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'application TuxedoSSH (voir [`../PROTOCOL.md`](../PROTOCOL.md)). Chaque langage a la même organisation et les mêmes exemples :
 
 | Fichier | Rôle |
 |---|---|
-| `bash/sshmask.sh`, `python/sshmask.py`, `node/sshmask.js` | Bibliothèque d'émission et de lecture (aucune dépendance ; testées avec bash 5, Python 3.13 et Node.js 22) |
+| `bash/tuxssh.sh`, `python/tuxssh.py`, `node/tuxssh.js` | Bibliothèque d'émission et de lecture (aucune dépendance ; testées avec bash 5, Python 3.13 et Node.js 22) |
 | `*/salut.*` | Le plus petit dialogue : un champ « prénom » et deux boutons (Bonjour / Au revoir) |
 | `*/monitor.*` | Un moniteur système (CPU, mémoire, disque) qui se met à jour, avec des boutons Actualiser / Pause / Arrêter |
 | `*/demo_complete.*` | **Tous les cas du protocole**, répartis en pages : Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Icônes · Boutons « send » |
@@ -54,11 +54,11 @@ Les noms changent selon les usages de chaque langage ; le contenu envoyé est id
 Squelette minimal (Python) ; les deux autres langages s'écrivent de la même façon :
 
 ```python
-import sshmask as sm
+import tuxssh as sm
 
 with sm.NoEcho():                       # sinon les réponses JSON s'afficheraient dans l'onglet Brut
     if not sm.detect():
-        print("SshMask absent : interface texte.")
+        print("TuxedoSSH absent : interface texte.")
     else:
         sm.screen("hello", [sm.input_("nom", "Nom"), sm.button("Dire bonjour", id="go")], title="Bonjour")
         while True:

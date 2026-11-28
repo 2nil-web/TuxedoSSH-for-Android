@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * demo_complete.js : démonstration de TOUS les cas du protocole SshMask, en Node.js.
- * À lancer dans une session ouverte depuis l'application SshMask :   node demo_complete.js
- * (ou comme « Commande à lancer » de la connexion : node ~/sshmask/demo_complete.js)
+ * demo_complete.js : démonstration de TOUS les cas du protocole TuxedoSSH, en Node.js.
+ * À lancer dans une session ouverte depuis l'application TuxedoSSH :   node demo_complete.js
+ * (ou comme « Commande à lancer » de la connexion : node ~/tuxssh/demo_complete.js)
  *
  * Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Icônes · Boutons « send »
  */
 const path = require('path');
-const sm = require('./sshmask');
+const sm = require('./tuxssh');
 
 const ICONS = path.join(__dirname, '..', 'icons');
 // SVG écrit directement dans le script : une chaîne « <svg ... > » est acceptée telle quelle
@@ -34,7 +34,7 @@ function menu() {
     sm.button('Quitter la session (exit)', { id: 'exit_session', style: 'outline', confirm: 'Fermer la session depuis le serveur ?' }),
     sm.button("Quitter l'application (exit app)", { id: 'exit_app', style: 'outline', confirm: "Fermer toute l'application depuis le serveur ?" }),
     sm.button('Quitter', { id: 'quit', style: 'danger', confirm: 'Quitter la démonstration ?' }),
-  ], { title: `SshMask : démonstration complète (${LANG_NAME})` });
+  ], { title: `TuxedoSSH : démonstration complète (${LANG_NAME})` });
 }
 
 function pageWidgets() {
@@ -211,7 +211,7 @@ async function onLimits(button) {
 
 async function main() {
   if (!(await sm.detect())) {
-    console.log("L'application SshMask ne répond pas : cette démo a besoin de son onglet « Interprété ».");
+    console.log("L'application TuxedoSSH ne répond pas : cette démo a besoin de son onglet « Interprété ».");
     return 1;
   }
   menu();

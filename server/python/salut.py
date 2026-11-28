@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """salut.py : un champ « Prénom » et deux boutons (Bonjour / Au revoir).
-À lancer dans une session ouverte depuis l'application SshMask :  python3 salut.py
+À lancer dans une session ouverte depuis l'application TuxedoSSH :  python3 salut.py
 Arrêt : bouton Ctrl+C de l'application."""
-import sshmask as sm
+import tuxssh as sm
 
 
 def show(message=None, style="success"):
@@ -18,7 +18,7 @@ def show(message=None, style="success"):
 
 with sm.NoEcho():
     if not sm.detect():
-        print("L'application SshMask ne répond pas : ce script nécessite son onglet « Interprété ».")
+        print("L'application TuxedoSSH ne répond pas : ce script nécessite son onglet « Interprété ».", flush=True)
         raise SystemExit(1)
     show()
     while True:

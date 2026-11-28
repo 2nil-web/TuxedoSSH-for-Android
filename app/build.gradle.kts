@@ -7,15 +7,15 @@ plugins {
 }
 
 android {
-    namespace = "org.sshmask"
+    namespace = "org.tuxssh"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "org.sshmask"
+        applicationId = "org.tuxssh"
         minSdk = 24          // Android 7.0 ; à relever si la fusion du manifeste le demande (voir README)
         targetSdk = 36       // Android 16
-        versionCode = 7
-        versionName = "1.1.0"
+        versionCode = 8
+        versionName = "2.0.0"
     }
 
     buildTypes {
@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.androidx.compose.icons.core)
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

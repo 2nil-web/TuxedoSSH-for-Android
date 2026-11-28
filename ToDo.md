@@ -1,6 +1,6 @@
 ToDo :
 
-- Changer le nom du projet de "SshJson" en "SshMask".
+- Changer le nom du projet de "SshJson" en "TuxedoSSH".
 
 - Dans les réglages, proposer différents mode d'affichage des connexions : Liste (c'est le seul mode actuellement), détails, icônes ... un peu comme les modes d'affichage de l'explorateur Windows ...
 
@@ -24,9 +24,9 @@ ToDo :
 
 - 
 
-- Internationaliser (i18n) puis localiser (L10n) cette applis en au moins 3 langues : Anglais, Français et Espagnol.
+- Internationaliser (i18n) puis localiser (L10n) cette appli en 8 langues : Anglais, Français, Espagnol, Allemand, Italien, Portugais, Arabe et Chinois simplifié, avec un sélecteur intégré appliqué immédiatement.
 
 - Créer une version 1.0.0 (norme SemVer.org)
 
-- Faire la même appli que l'appli Android SSH interactive "SSHMask" mais pour PC en C++ avec la bibliothéque graphique FLTK.
+- Faire la même appli que l'appli Android SSH interactive "TuxedoSSH" mais pour PC en C++ avec la bibliothéque graphique FLTK.
 

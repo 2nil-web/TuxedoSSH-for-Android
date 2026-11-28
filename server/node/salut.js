@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 /* salut.js : un champ « Prénom » et deux boutons (Bonjour / Au revoir).
- * À lancer dans une session ouverte depuis l'application SshMask :  node salut.js
+ * À lancer dans une session ouverte depuis l'application TuxedoSSH :  node salut.js
  * Arrêt : bouton Ctrl+C de l'application. */
-const sm = require('./sshmask');
+const sm = require('./tuxssh');
 
 function show(message, style = 'success') {
   const widgets = [
@@ -19,7 +19,7 @@ function show(message, style = 'success') {
   const restore = sm.noEcho();
   try {
     if (!(await sm.detect())) {
-      console.log("L'application SshMask ne répond pas : ce script nécessite son onglet « Interprété ».");
+      console.log("L'application TuxedoSSH ne répond pas : ce script nécessite son onglet « Interprété ».");
       process.exitCode = 1;
       return;
     }
