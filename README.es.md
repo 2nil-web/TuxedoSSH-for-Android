@@ -6,7 +6,7 @@
 
 *Si quieres la versión para PC, Windows o Linux, [ve allí](https://github.com/2nil-web/TuxedoSSH).*
 
-![](SmartTuxSSH.svg "TuxedoSSH")
+![](SmartTuxSSH.png "TuxedoSSH")
 
 ## El punto de partida
 
