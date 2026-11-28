@@ -10,7 +10,8 @@ TopAppBar Composable getValue mutableStateOf remember setValue Alignment Modifie
 PasswordVisualTransformation TextAlign TextOverflow Dp dp background Surface Tab TabRow PullToRefreshBox LaunchedEffect snapshotFlow
 ImeAction sp BackHandler Switch rememberLazyListState KeyboardActions rememberLauncherForActivityResult ActivityResultContracts
 rememberSaveable Bundle ComponentActivity setContent enableEdgeToEdge viewModels Toast LocalContext LocalDensity CircleShape RoundedCornerShape border Intent CreateDocument OpenDocument Checkbox ShortcutManagerCompat ShortcutInfoCompat IconCompat Bitmap Paint Typeface IconStyle stringResource StringRes RemoteIcon SVG ImageBitmap asImageBitmap BitmapFactory produceState Dispatchers withContext Image
-AppCompatActivity AppCompatDelegate LocaleListCompat ClipData ClipboardManager Context Locale""".split()
+AppCompatActivity AppCompatDelegate LocaleListCompat ClipData ClipboardManager Context Locale Uri Settings
+SnackbarDuration SnackbarHost SnackbarHostState SnackbarResult rememberCoroutineScope launch""".split()
 bad = 0
 files = sorted(glob.glob("app/src/main/kotlin/org/tuxssh/**/*.kt", recursive=True))
 sources = {f: open(f, encoding="utf-8").read() for f in files}

@@ -16,6 +16,8 @@
     <string name="action_confirm">Confirm</string>
     <string name="copy_word">copy</string>
     <string name="shortcut_failed">Shortcut not created: your launcher does not allow it, or the “Create shortcuts” permission is denied (Android Settings &gt; Apps &gt; TuxedoSSH &gt; Permissions).</string>
+    <string name="shortcut_requested">Shortcut requested. If it does not appear, allow “Home screen shortcuts” in the app settings.</string>
+    <string name="shortcut_open_settings">Settings</string>
     <string name="shortcut_deleted">Connection deleted</string>
     <string name="profiles_empty_title">No connections saved.</string>
     <string name="profiles_empty_hint">Tap “+” to add an SSH server.</string>

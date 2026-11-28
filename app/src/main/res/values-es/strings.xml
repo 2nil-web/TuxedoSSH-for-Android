@@ -16,6 +16,8 @@
     <string name="action_confirm">Confirmar</string>
     <string name="copy_word">copia</string>
     <string name="shortcut_failed">No se pudo crear el acceso directo: su launcher no lo permite, o el permiso «Crear accesos directos» está denegado (Ajustes de Android &gt; Aplicaciones &gt; TuxedoSSH &gt; Permisos).</string>
+    <string name="shortcut_requested">Acceso directo solicitado. Si no aparece, permita «Accesos directos a la pantalla de inicio» en los ajustes de la aplicación.</string>
+    <string name="shortcut_open_settings">Ajustes</string>
     <string name="shortcut_deleted">Conexión eliminada</string>
     <string name="profiles_empty_title">Ninguna conexión guardada.</string>
     <string name="profiles_empty_hint">Pulse «+» para añadir un servidor SSH.</string>

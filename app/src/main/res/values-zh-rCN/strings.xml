@@ -16,6 +16,8 @@
     <string name="action_confirm">确认</string>
     <string name="copy_word">副本</string>
     <string name="shortcut_failed">快捷方式未创建：启动器不允许，或“创建快捷方式”权限被拒绝（Android 设置 &gt; 应用 &gt; TuxedoSSH &gt; 权限）。</string>
+    <string name="shortcut_requested">已请求创建快捷方式。如果未出现，请在应用设置中允许“主屏幕快捷方式”。</string>
+    <string name="shortcut_open_settings">设置</string>
     <string name="shortcut_deleted">连接已删除</string>
     <string name="profiles_empty_title">没有保存的连接。</string>
     <string name="profiles_empty_hint">点“+”添加 SSH 服务器。</string>

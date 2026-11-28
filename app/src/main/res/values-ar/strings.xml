@@ -16,6 +16,8 @@
     <string name="action_confirm">تأكيد</string>
     <string name="copy_word">نسخ</string>
     <string name="shortcut_failed">لم يتم إنشاء الاختصار: المشغّل لا يسمح بذلك، أو أن إذن «إنشاء اختصارات» مرفوض (إعدادات Android &gt; التطبيقات &gt; TuxedoSSH &gt; الأذونات).</string>
+    <string name="shortcut_requested">تم طلب الاختصار. إذا لم يظهر، اسمح بـ«اختصارات الشاشة الرئيسية» في إعدادات التطبيق.</string>
+    <string name="shortcut_open_settings">الإعدادات</string>
     <string name="shortcut_deleted">تم حذف الاتصال</string>
     <string name="profiles_empty_title">لا توجد اتصالات محفوظة.</string>
     <string name="profiles_empty_hint">اضغط على «+» لإضافة خادم SSH.</string>

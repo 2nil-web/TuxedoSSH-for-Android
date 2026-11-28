@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import android.widget.Toast
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,6 +52,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -57,6 +63,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +78,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.tuxssh.R
 import org.tuxssh.SessionViewModel
 import org.tuxssh.core.ConnView
@@ -112,6 +120,8 @@ fun ProfilesScreen(
     var asking by remember { mutableStateOf<PendingConnect?>(null) }
     var deleting by remember { mutableStateOf<Profile?>(null) }
     val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     val actions = ProfileActions(
         // Pas de question inutile : clé non protégée => connexion directe.
@@ -121,17 +131,34 @@ fun ProfilesScreen(
         duplicate = { p -> vm.duplicateProfile(p) },
         delete = { p -> deleting = p },
         shortcut = { p ->
-            if (!vm.pinShortcut(p)) {
-                Toast.makeText(
-                    context,
-                    context.getString(R.string.shortcut_failed),
-                    Toast.LENGTH_LONG,
-                ).show()
+            // requestPinShortcut() renvoie true dès que la demande est transmise au lanceur. Sur Xiaomi/HyperOS
+            // celle-ci peut être ignorée si l'autorisation « Raccourcis écran d'accueil » est désactivée : on
+            // affiche donc toujours un message avec un accès direct aux paramètres de l'application.
+            val accepted = vm.pinShortcut(p)
+            val message = context.getString(if (accepted) R.string.shortcut_requested else R.string.shortcut_failed)
+            scope.launch {
+                val result = snackbar.showSnackbar(
+                    message = message,
+                    actionLabel = context.getString(R.string.shortcut_open_settings),
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    val settings = Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:${context.packageName}"),
+                    )
+                    try {
+                        context.startActivity(settings)
+                    } catch (e: Exception) {
+                        context.startActivity(Intent(Settings.ACTION_SETTINGS))
+                    }
+                }
             }
         },
     )
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {

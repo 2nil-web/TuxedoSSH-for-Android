@@ -36,7 +36,25 @@ object Shortcuts {
             .build()
     }
 
-    /** Demande au lanceur d'épingler le raccourci (le système affiche sa propre confirmation). @return false si impossible. */
+    /**
+     * Propose les connexions au long-appui sur l'icône de l'application. Sur les lanceurs qui ignorent
+     * requestPinShortcut() (Xiaomi/HyperOS entre autres), l'utilisateur peut ainsi glisser un raccourci
+     * sur l'écran d'accueil depuis le menu de l'application.
+     */
+    fun publish(ctx: Context, profiles: List<Profile>) {
+        try {
+            val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(ctx)
+            if (max > 0) ShortcutManagerCompat.setDynamicShortcuts(ctx, profiles.take(max).map { info(ctx, it) })
+        } catch (e: Exception) {
+            // Lanceur sans raccourcis dynamiques, quota atteint ou liste modifiée entre temps : sans importance.
+        }
+    }
+
+    /**
+     * Demande au lanceur d'épingler le raccourci (le système affiche sa propre confirmation).
+     * @return false si la demande est refusée immédiatement ; true ne garantit PAS la création : le lanceur peut
+     * l'ignorer silencieusement (permission constructeur « Raccourcis écran d'accueil » désactivée, etc.).
+     */
     fun pin(ctx: Context, p: Profile): Boolean = try {
         isSupported(ctx) && ShortcutManagerCompat.requestPinShortcut(ctx, info(ctx, p), null)
     } catch (e: Exception) {

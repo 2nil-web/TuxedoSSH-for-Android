@@ -16,6 +16,8 @@
     <string name="action_confirm">Confirmar</string>
     <string name="copy_word">cópia</string>
     <string name="shortcut_failed">Atalho não criado: o launcher não o permite, ou a permissão «Criar atalhos» está negada (Definições Android &gt; Aplicações &gt; TuxedoSSH &gt; Permissões).</string>
+    <string name="shortcut_requested">Atalho solicitado. Se não aparecer, permita «Atalhos da tela inicial» nas definições da aplicação.</string>
+    <string name="shortcut_open_settings">Definições</string>
     <string name="shortcut_deleted">Ligação eliminada</string>
     <string name="profiles_empty_title">Nenhuma ligação guardada.</string>
     <string name="profiles_empty_hint">Toque em «+» para adicionar um servidor SSH.</string>

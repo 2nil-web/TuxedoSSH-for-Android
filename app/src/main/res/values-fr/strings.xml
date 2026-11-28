@@ -16,6 +16,8 @@
     <string name="action_confirm">Confirmer</string>
     <string name="copy_word">copie</string>
     <string name="shortcut_failed">Raccourci impossible : le lanceur ne le permet pas, ou l\'autorisation « Créer des raccourcis » est refusée (Paramètres Android &gt; Applications &gt; TuxedoSSH &gt; Autorisations).</string>
+    <string name="shortcut_requested">Raccourci demandé. S\'il n\'apparaît pas, autorisez « Raccourcis écran d\'accueil » dans les paramètres de l\'application.</string>
+    <string name="shortcut_open_settings">Paramètres</string>
     <string name="shortcut_deleted">Connexion supprimée</string>
     <string name="profiles_empty_title">Aucune connexion enregistrée.</string>
     <string name="profiles_empty_hint">Appuyez sur « + » pour ajouter un serveur SSH.</string>

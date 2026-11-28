@@ -16,6 +16,8 @@
     <string name="action_confirm">Conferma</string>
     <string name="copy_word">copia</string>
     <string name="shortcut_failed">Scorciatoia non creata: il launcher non la consente oppure l\'autorizzazione «Crea scorciatoie» è negata (Impostazioni Android &gt; App &gt; TuxedoSSH &gt; Autorizzazioni).</string>
+    <string name="shortcut_requested">Scorciatoia richiesta. Se non compare, consenti «Scorciatoie nella schermata Home» nelle impostazioni dell\'app.</string>
+    <string name="shortcut_open_settings">Impostazioni</string>
     <string name="shortcut_deleted">Connessione eliminata</string>
     <string name="profiles_empty_title">Nessuna connessione salvata.</string>
     <string name="profiles_empty_hint">Tocca «+» per aggiungere un server SSH.</string>

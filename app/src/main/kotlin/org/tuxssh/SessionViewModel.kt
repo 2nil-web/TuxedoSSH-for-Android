@@ -105,6 +105,10 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     /** Vrai si la session affichée a été lancée via « Debug connection ». */
     val isDebugLaunch: Boolean get() = debugLaunch
 
+    init {
+        publishShortcuts()
+    }
+
     // ------------------------------------------------------------------ connexion
 
     fun connect(profile: Profile, secret: String, debug: Boolean = false) {
@@ -392,6 +396,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         profiles = list
         store.saveProfiles(list)
         Shortcuts.refresh(getApplication(), p)
+        publishShortcuts()
         if (previousKeyFile != null && previousKeyFile != p.keyFile) store.deleteKey(previousKeyFile)
     }
 
@@ -401,10 +406,20 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         store.saveProfiles(list)
         p.keyFile?.let { store.deleteKey(it) }
         Shortcuts.disable(getApplication(), p)
+        publishShortcuts()
     }
 
-    /** Épingle un raccourci de cette connexion sur l'écran d'accueil. @return false si le lanceur ne le permet pas. */
+    /**
+     * Épingle un raccourci de cette connexion sur l'écran d'accueil.
+     * @return false si le lanceur refuse la demande ; true signifie seulement que la demande a été transmise.
+     */
     fun pinShortcut(p: Profile): Boolean = Shortcuts.pin(getApplication(), p)
+
+    /** Met à jour les raccourcis proposés au long-appui sur l'icône de l'application. */
+    private fun publishShortcuts() {
+        val list = profiles
+        viewModelScope.launch(Dispatchers.Default) { Shortcuts.publish(getApplication(), list) }
+    }
 
     /** Écrit la sauvegarde des connexions dans le fichier choisi. @return un message pour l'utilisateur. */
     fun exportBackup(uri: Uri, includeKeys: Boolean): String = try {
@@ -418,6 +433,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     fun importBackup(uri: Uri): String = try {
         val r = store.importBackup(store.readText(uri), profiles)
         profiles = r.profiles
+        publishShortcuts()
         buildString {
             append(str(R.string.import_added, r.added))
             if (r.skipped > 0) append(' ').append(str(R.string.import_skipped, r.skipped))
@@ -446,6 +462,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         list.add(if (i >= 0) i + 1 else list.size, copy)
         profiles = list
         store.saveProfiles(list)
+        publishShortcuts()
     }
 
     fun newProfileId(): String = UUID.randomUUID().toString()
