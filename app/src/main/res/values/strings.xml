@@ -149,7 +149,7 @@
     <string name="action_debug_mode">Debug mode</string>
     <string name="action_normal_mode">Normal mode</string>
     <string name="language_section">Language</string>
-    <string name="language_system">System</string>
+    <string name="language_system">System default</string>
     <string name="language_hint">Applies immediately. “System” follows the device language.</string>
     <string name="debug_mode">Debug mode</string>
     <string name="copy_all">Copy all</string>

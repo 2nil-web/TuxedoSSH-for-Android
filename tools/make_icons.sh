@@ -18,10 +18,11 @@ fi
 render() { rsvg-convert -w "$1" -h "$1" "$SVG" -o "$2"; }
 
 # 1) Icône adaptative (Android 8+) : calque de premier plan 432x432 px (108 dp à xxxhdpi).
-#    L'image est réduite à 58 dp au centre : la zone visible (masque rond, carré arrondi...) en rogne les bords.
+#    Le logo occupe 290 px au centre : sa silhouette reste dans la zone de sécurité de 66 dp
+#    tout en apparaissant nettement plus grande dans la pastille ronde que les 232 px précédents.
 mkdir -p "$RES/drawable-nodpi"
-render 232 "$TMP/art232.png"
-"$IM" -size 432x432 xc:none "$TMP/art232.png" -gravity center -composite "$RES/drawable-nodpi/ic_launcher_foreground.png"
+render 290 "$TMP/art290.png"
+"$IM" -size 432x432 xc:none "$TMP/art290.png" -gravity center -composite "$RES/drawable-nodpi/ic_launcher_foreground.png"
 
 # 2) Icônes classiques (Android 7) : carrée = image entière ; ronde = disque de fond + image à 80 %.
 declare -A SIZE=( [mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192 )
