@@ -23,7 +23,10 @@ object Shortcuts {
         false
     }
 
-    private fun idOf(p: Profile) = "conn-${p.id}"
+    /** Identifiant stable du raccourci : il doit rester le même lors des sauvegardes/restaurations Android. */
+    fun idOf(id: String) = "conn-$id"
+
+    private fun idOf(p: Profile) = idOf(p.id)
 
     private fun info(ctx: Context, p: Profile): ShortcutInfoCompat {
         val label = p.name.ifEmpty { p.host }.ifEmpty { "TuxedoSSH" }

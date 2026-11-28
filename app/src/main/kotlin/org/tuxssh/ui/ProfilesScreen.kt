@@ -175,7 +175,11 @@ fun ProfilesScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) { Text("+", style = MaterialTheme.typography.headlineMedium) }
+            FloatingActionButton(
+                onClick = onAdd,
+                containerColor = Semantic.buttonContainer(),
+                contentColor = Semantic.buttonContent(),
+            ) { Text("+", style = MaterialTheme.typography.headlineMedium) }
         },
     ) { pad ->
         if (vm.profiles.isEmpty()) {
@@ -662,6 +666,7 @@ fun ProfileEditScreen(vm: SessionViewModel, initial: Profile?, onDone: () -> Uni
                         leave(true)
                     }
                 },
+                colors = Semantic.buttonColors(),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(R.string.action_save)) }
 

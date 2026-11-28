@@ -198,7 +198,7 @@ private fun ButtonView(b: ButtonW, onClick: () -> Unit) {
         ) { ButtonContent(b) }
         "secondary" -> FilledTonalButton(onClick = onClick) { ButtonContent(b) }
         "outline" -> OutlinedButton(onClick = onClick) { ButtonContent(b) }
-        else -> Button(onClick = onClick) { ButtonContent(b) }
+        else -> Button(onClick = onClick, colors = Semantic.buttonColors()) { ButtonContent(b) }
     }
 }
 

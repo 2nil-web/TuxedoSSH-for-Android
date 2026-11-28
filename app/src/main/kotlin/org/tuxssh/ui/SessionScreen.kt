@@ -320,7 +320,7 @@ private fun InputBar(vm: SessionViewModel) {
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { submit() }),
             )
-            Button(onClick = { submit() }) { Text(stringResource(R.string.send_button)) }
+            Button(onClick = { submit() }, colors = Semantic.buttonColors()) { Text(stringResource(R.string.send_button)) }
         }
     }
 }

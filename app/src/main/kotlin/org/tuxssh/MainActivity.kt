@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -63,7 +64,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleShortcut(intent: Intent?) {
         if (intent?.action != Shortcuts.ACTION) return
-        intent.getStringExtra(Shortcuts.EXTRA_PROFILE)?.let { vm.launchRequest = it }
+        intent.getStringExtra(Shortcuts.EXTRA_PROFILE)?.let { id ->
+            try {
+                ShortcutManagerCompat.reportShortcutUsed(this, Shortcuts.idOf(id))
+            } catch (e: Exception) {
+                // Raccourci supprimé ou lanceur sans historique : la connexion est tout de même lancée.
+            }
+            vm.launchRequest = id
+        }
     }
 }
 

@@ -2,6 +2,7 @@ package org.tuxssh.ui
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -31,6 +32,22 @@ object Semantic {
 
     @Composable
     fun warning(): Color = if (isSystemInDarkTheme()) Color(0xFFFFB74D) else Color(0xFF9A5B00)
+
+    /** Fond des boutons pleins : gris vert clair, moins saturé que le primary dynamique du système. */
+    @Composable
+    fun buttonContainer(): Color =
+        if (isSystemInDarkTheme()) Color(0xFF5A6F5F) else Color(0xFF9CAD9B)
+
+    /** Texte des boutons pleins, choisi pour garder un contraste lisible sur [buttonContainer]. */
+    @Composable
+    fun buttonContent(): Color =
+        if (isSystemInDarkTheme()) Color(0xFFF2F6F2) else Color(0xFF1B2A1F)
+
+    @Composable
+    fun buttonColors() = ButtonDefaults.buttonColors(
+        containerColor = buttonContainer(),
+        contentColor = buttonContent(),
+    )
 }
 
 /** Le terminal brut garde toujours un fond sombre, quel que soit le thème du téléphone. */
