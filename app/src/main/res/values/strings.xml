@@ -79,6 +79,12 @@
     <string name="autoswitch_delay_support">0 = never switch. Current value: %1$d s</string>
     <string name="return_on_json">Return to the Interpreted tab</string>
     <string name="return_on_json_hint">When a valid JSON block arrives while the Raw tab is shown</string>
+    <string name="json5_section">JSON5 format</string>
+    <string name="json5">Accept JSON5 blocks</string>
+    <string name="json5_hint">Allow comments, single quotes, unquoted keys, trailing commas and hexadecimal values in server blocks. Strict JSON remains the default.</string>
+    <string name="json5_inherit">Use general setting</string>
+    <string name="json5_enable">Enable JSON5</string>
+    <string name="json5_disable">Strict JSON</string>
     <string name="terminal_section">Terminal</string>
     <string name="font_label">Raw tab font size (8 to 30)</string>
     <string name="cols_label">Pseudo-terminal width (columns, 40 to 250)</string>

@@ -134,6 +134,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         val m = SessionModel(
             timeoutMs = s.autoSwitchSeconds * 1000L,
             returnOnJson = s.returnOnJson,
+            json5 = profile.json5 ?: s.json5,
             text = CoreText(
                 blockTooLarge = { n -> str(R.string.core_block_too_large, n) },
                 invalidBlockLog = { d -> str(R.string.core_invalid_log, d) },
@@ -477,6 +478,6 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     fun updateSettings(s: Settings) {
         settings = s
         store.saveSettings(s)
-        model?.configure(s.autoSwitchSeconds * 1000L, s.returnOnJson)
+        model?.configure(s.autoSwitchSeconds * 1000L, s.returnOnJson, activeProfile?.json5 ?: s.json5)
     }
 }

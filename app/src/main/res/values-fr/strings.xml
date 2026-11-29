@@ -79,6 +79,12 @@
     <string name="autoswitch_delay_support">0 = ne jamais basculer. Valeur actuelle : %1$d s</string>
     <string name="return_on_json">Revenir sur l\'onglet interprété</string>
     <string name="return_on_json_hint">Quand un bloc JSON valide arrive alors que l\'onglet brut est affiché</string>
+    <string name="json5_section">Format JSON5</string>
+    <string name="json5">Accepter les blocs JSON5</string>
+    <string name="json5_hint">Autorise les commentaires, les guillemets simples, les clés non citées, les virgules finales et les valeurs hexadécimales dans les blocs du serveur. Le JSON strict reste le réglage par défaut.</string>
+    <string name="json5_inherit">Utiliser le réglage général</string>
+    <string name="json5_enable">Activer JSON5</string>
+    <string name="json5_disable">JSON strict</string>
     <string name="terminal_section">Terminal</string>
     <string name="font_label">Taille de police de l\'onglet brut (8 à 30)</string>
     <string name="cols_label">Largeur du pseudo-terminal (colonnes, 40 à 250)</string>

@@ -51,6 +51,50 @@ fun main() {
     }
     check("json whitespace CRLF", Json.parse("{\r\n \"a\" :\r\n 1\r\n}") == mapOf("a" to 1L))
 
+    // ---------- Json5 (opt-in) ----------
+    val j5 = Json.parse(
+        """{ // commentaire
+            nom: 'Tuxedo', /* bloc */
+            valeurs: [1, 0x10, +2, .5, -Infinity, NaN,],
+            'é': 'caf\u00e9',
+        }""",
+        json5 = true,
+    ) as Map<*, *>
+    eq("json5 clé non citée", j5["nom"], "Tuxedo")
+    eq("json5 hexadécimal", (j5["valeurs"] as List<*>)[1], 16L)
+    eq("json5 signe plus", (j5["valeurs"] as List<*>)[2], 2L)
+    eq("json5 nombre décimal court", (j5["valeurs"] as List<*>)[3], 0.5)
+    eq("json5 -Infinity", (j5["valeurs"] as List<*>)[4], Double.NEGATIVE_INFINITY)
+    check("json5 NaN", (j5["valeurs"] as List<*>)[5].let { it is Double && it.isNaN() })
+    eq("json5 clé entre guillemets simples", j5["é"], "café")
+    eq("json5 virgule finale objet", Json.parse("{a:1,}", true), mapOf("a" to 1L))
+    eq("json5 hexadécimal minimal", Json.parse("-0x8000000000000000", true), Long.MIN_VALUE)
+    check("json5 hexadécimal débordant => double", Json.parse("0x10000000000000000", true) is Double)
+    eq("json5 espaces étendus", Json.parse("{\u000b\u000c\u00a0a:\ufeff1}", true), mapOf("a" to 1L))
+    eq("json5 clé unicode", Json.parse("{é:1, 中文:2}", true), mapOf("é" to 1L, "中文" to 2L))
+    eq("json5 échappement quelconque", Json.parse("{a:'\\a\\z'}", true), mapOf("a" to "az"))
+    eq("json5 commentaire terminé par LS", Json.parse("{// note\u2028 a:1}", true), mapOf("a" to 1L))
+    eq("json5 continuation LS", Json.parse("{a:'x\\\u2028y'}", true), mapOf("a" to "xy"))
+    eq("json5 clé escape unicode", Json.parse("{" + '\\' + "u0061:1}", true), mapOf("a" to 1L))
+    val astral = String(Character.toChars(0x10400))
+    eq("json5 clé astrale brute", Json.parse("{$astral:1}", true), mapOf(astral to 1L))
+    eq("json5 clé astrale échappée", Json.parse("{" + '\\' + "uD801" + '\\' + "uDC00:1}", true), mapOf(astral to 1L))
+    eq("json5 escape \\0", Json.parse("{a:'" + '\\' + "0'}", true), mapOf("a" to Char(0).toString()))
+    eq("json5 escape \\x et \\v", Json.parse("{a:'" + '\\' + "x41" + '\\' + "v'}", true), mapOf("a" to "A\u000B"))
+    eq("json5 mots réservés comme clés", Json.parse("{if:1,true:2,null:3}", true), mapOf("if" to 1L, "true" to 2L, "null" to 3L))
+    eq("json5 écriture reste JSON strict", Json.write(mapOf("a" to "'x'", "b" to 1)), "{\"a\":\"'x'\",\"b\":1}")
+    for (bad in listOf("{a:1}", "{'a':1,}", "[1,]", "{a:'x'}", "{a:0x10}", "{a:.5}", "{a:NaN}",
+        "01", "1.", "1e+", "\"\u0007\"", "{\u2028a:1}")) {
+        val r = try { Json.parse(bad); null } catch (e: JsonException) { e }
+        check("json strict refuse «$bad»", r != null)
+    }
+    for (bad in listOf("{a:}", "{a 1}", "{/*pas fermé", "{a:01}", "{a:1x}", "{'a':'x}", "{a:'\\1'}", "{a:'\\\u0007'}",
+        "{" + '\\' + "u0031:1}", "{" + '\\' + "uD801:1}", "{a:'" + '\\' + "u{1F600}'}",
+        "{a:1e+}", "{a:.}", "{a:'\u0007'}")) {
+        val r = try { Json.parse(bad, true); null } catch (e: JsonException) { e }
+        check("json5 refuse «$bad»", r != null)
+    }
+
     // ---------- StreamParser ----------
     val e1 = "\u001b]7770;"
     val blk = e1 + """{"id":"m"}""" + "\u0007"
@@ -313,6 +357,19 @@ fun main() {
         feedText(m, "\u001b]7770;{\"id\":\"d\",\"icon\":null,\"mode\":\"append\",\"widgets\":[{\"type\":\"text\",\"text\":\"c\"}]}\u0007")
         eq("icône d'écran: retirée par icon:null", m.snapshot().screens.first().icon, null)
     }
+
+    // ---- JSON5 dans un bloc du protocole : uniquement quand l'option est activée ----
+    val json5Block = "\u001b]7770;{id:'j5', widgets:[{type:'text', text:'salut',}],}\u0007"
+    val strictModel = SessionModel(timeoutMs = 0, returnOnJson = true)
+    feedText(strictModel, json5Block)
+    check("bloc JSON5 refusé en mode strict", strictModel.snapshot().screens.none { it.id == "j5" })
+    val json5Model = SessionModel(timeoutMs = 0, returnOnJson = true, json5 = true)
+    feedText(json5Model, json5Block)
+    eq("bloc JSON5 accepté quand activé", json5Model.snapshot().screens.size, 1)
+    val reconfigured = SessionModel(timeoutMs = 0, returnOnJson = true)
+    reconfigured.configure(0, true, true)
+    feedText(reconfigured, json5Block)
+    eq("configure() active JSON5 sur une session existante", reconfigured.snapshot().screens.size, 1)
 
     // ---- ordre de sortie envoyé par le serveur (champ « exit ») ----
     fun exitOf(block: String): ExitKind? {

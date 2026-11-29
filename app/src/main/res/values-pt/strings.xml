@@ -79,6 +79,12 @@
     <string name="autoswitch_delay_support">0 = nunca mudar. Valor atual: %1$d s</string>
     <string name="return_on_json">Voltar ao separador Interpretado</string>
     <string name="return_on_json_hint">Quando chega um bloco JSON válido enquanto o separador Bruto está visível</string>
+    <string name="json5_section">Formato JSON5</string>
+    <string name="json5">Aceitar blocos JSON5</string>
+    <string name="json5_hint">Permite comentários, aspas simples, chaves sem aspas, vírgulas finais e valores hexadecimais nos blocos do servidor. O JSON estrito continua sendo o padrão.</string>
+    <string name="json5_inherit">Usar a configuração geral</string>
+    <string name="json5_enable">Ativar JSON5</string>
+    <string name="json5_disable">JSON estrito</string>
     <string name="terminal_section">Terminal</string>
     <string name="font_label">Tamanho da fonte do separador Bruto (8 a 30)</string>
     <string name="cols_label">Largura do pseudoterminal (colunas, 40 a 250)</string>

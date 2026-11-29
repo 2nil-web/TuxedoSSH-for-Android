@@ -79,6 +79,12 @@
     <string name="autoswitch_delay_support">0 = 从不切换。当前值：%1$d 秒</string>
     <string name="return_on_json">返回“已解析”标签</string>
     <string name="return_on_json_hint">在显示“原始”标签时收到有效 JSON 块</string>
+    <string name="json5_section">JSON5 格式</string>
+    <string name="json5">接受 JSON5 块</string>
+    <string name="json5_hint">允许服务器块中使用注释、单引号、无引号键名、尾随逗号和十六进制值。默认仍为严格 JSON。</string>
+    <string name="json5_inherit">使用常规设置</string>
+    <string name="json5_enable">启用 JSON5</string>
+    <string name="json5_disable">严格 JSON</string>
     <string name="terminal_section">终端</string>
     <string name="font_label">“原始”标签字体大小（8 到 30）</string>
     <string name="cols_label">伪终端宽度（列数，40 到 250）</string>

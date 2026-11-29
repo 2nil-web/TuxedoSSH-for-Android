@@ -1,6 +1,6 @@
 # Exemples serveur (bash, Python, Node.js)
 
-Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'application TuxedoSSH (voir [`../PROTOCOL.md`](../PROTOCOL.md)). Chaque langage a la même organisation et les mêmes exemples :
+Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'application TuxedoSSH (voir [`../PROTOCOL.md`](../PROTOCOL.md)). Chaque langage a la même organisation et les mêmes exemples ; un exemple JSON5 supplémentaire est propre à bash (voir plus bas) :
 
 | Fichier | Rôle |
 |---|---|
@@ -11,12 +11,15 @@ Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'
 
 Le dossier `icons/` contient de petites icônes d'exemple (`star.svg`, `bell.svg`, `check.png`) utilisées par la page « Icônes PNG / SVG » de `demo_complete`. Un bouton avec icône s'écrit par exemple `sm.button("Étoile", id="star", icon=sm.icon_file("icons/star.svg"))` ; une chaîne `<svg …>` est aussi acceptée telle quelle (voir « Icônes » dans [`../PROTOCOL.md`](../PROTOCOL.md)).
 
+`bash/json5.sh` est un exemple propre à bash : il montre des blocs JSON5 **écrits à la main** (commentaires, clés non citées, guillemets simples, nombres hexadécimaux, virgules finales, échappements `\xHH` / `\uXXXX`). Les fonctions `sm_*` produisent du JSON strict : pour du JSON5, écrivez le bloc vous-même et envoyez-le avec `sm_emit` (ou `sm_emit_st`). JSON5 doit être activé dans les réglages généraux de l'application ou pour la connexion en cours ; sans cela, ces blocs sont refusés et remplacés par une carte d'erreur.
+
 ## Lancer un exemple
 
 Copiez le dossier `server/` sur la machine, puis, dans une session ouverte depuis l'application :
 
 ```
 bash bash/salut.sh            python3 python/salut.py            node node/salut.js
+bash bash/json5.sh            # JSON5 : activer l'option dans l'application au préalable
 bash bash/demo_complete.sh    python3 python/demo_complete.py    node node/demo_complete.js
 ```
 

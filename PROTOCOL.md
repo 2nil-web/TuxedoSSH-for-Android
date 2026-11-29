@@ -13,6 +13,7 @@ ESC ] 7770 ; <json> ESC \          terminateur « ST » accepté aussi
 
 - C'est une séquence OSC (Operating System Command) : un terminal ordinaire qui ne la connaît pas l'ignore, donc un script qui émet des blocs reste utilisable dans un terminal classique.
 - `<json>` est **un objet JSON** (UTF-8). Il ne doit contenir **ni BEL ni ESC bruts** : en JSON valide ces caractères sont de toute façon écrits `\u0007` et `\u001b` (c'est ce que font `json.dumps` et `sm_esc`). Les retours à la ligne internes doivent être écrits `\n`.
+- Le format **JSON5** est accepté uniquement si l'utilisateur l'a activé, soit dans les réglages généraux, soit pour la connexion en cours (`Enable JSON5` > `Use general setting`). Le défaut reste le **JSON strict**. JSON5 autorise les commentaires `//` et `/* */`, les virgules finales, les clés non citées, les guillemets simples, les nombres hexadécimaux / signés / `.5`, `Infinity` et `NaN`, ainsi que les échappements étendus. Les commentaires ne doivent jamais contenir de BEL ni d'ESC bruts : ces octets terminent le bloc avant l'analyse.
 - Taille maximale d'un bloc : 1 Mo. Au-delà, il est ignoré et signalé dans l'onglet Brut.
 - Le flux peut être coupé n'importe où entre deux lectures : l'application recolle les morceaux.
 - Un bloc dont le JSON est invalide n'est pas perdu en silence : l'application affiche une carte « Bloc JSON invalide » (avec la cause et le début du texte fautif) et une ligne dans l'onglet Brut.
@@ -138,7 +139,7 @@ Une option est une chaîne ou `{label, value}`. Sans `default`, la première opt
 
 ## 4. Messages de l'application vers le serveur
 
-Chaque message est **une ligne JSON terminée par `\n`**, écrite sur l'entrée standard de la session. Le serveur la lit comme n'importe quelle ligne tapée au clavier.
+Chaque message est **une ligne JSON strict terminée par `\n`**, écrite sur l'entrée standard de la session. Le serveur la lit comme n'importe quelle ligne tapée au clavier. Même quand JSON5 est activé pour les blocs reçus, l'application n'écrit jamais de JSON5.
 
 ### `hello` (réponse à `ping`)
 ```json

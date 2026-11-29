@@ -79,6 +79,12 @@
     <string name="autoswitch_delay_support">0 = non cambiare mai. Valore attuale: %1$d s</string>
     <string name="return_on_json">Torna alla scheda Interpretato</string>
     <string name="return_on_json_hint">Quando arriva un blocco JSON valido mentre è mostrata la scheda Grezzo</string>
+    <string name="json5_section">Formato JSON5</string>
+    <string name="json5">Accetta i blocchi JSON5</string>
+    <string name="json5_hint">Consente commenti, virgolette singole, chiavi non citate, virgole finali e valori esadecimali nei blocchi del server. Il JSON rigoroso resta l\'impostazione predefinita.</string>
+    <string name="json5_inherit">Usa l\'impostazione generale</string>
+    <string name="json5_enable">Attiva JSON5</string>
+    <string name="json5_disable">JSON rigoroso</string>
     <string name="terminal_section">Terminale</string>
     <string name="font_label">Dimensione del carattere della scheda Grezzo (8-30)</string>
     <string name="cols_label">Larghezza del pseudoterminale (colonne, 40-250)</string>

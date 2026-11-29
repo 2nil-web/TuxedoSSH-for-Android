@@ -30,6 +30,8 @@ data class Profile(
     val icon: String = "",
     /** Indice dans IconStyle.COLORS ; -1 = couleur automatique (tirée du nom d'hôte). */
     val iconColor: Int = -1,
+    /** Préférence JSON5 de cette connexion ; null = suivre le réglage général. */
+    val json5: Boolean? = null,
 )
 
 data class Settings(
@@ -37,6 +39,8 @@ data class Settings(
     val autoSwitchSeconds: Int = 10,
     /** Revenir automatiquement sur l'onglet interprété quand un bloc JSON valide arrive. */
     val returnOnJson: Boolean = true,
+    /** Accepter le format JSON5 dans les blocs du serveur (désactivé par défaut). */
+    val json5: Boolean = false,
     val fontSizeSp: Int = 13,
     /** Largeur (colonnes) du pseudo-terminal demandé au serveur. */
     val ptyCols: Int = 100,
@@ -69,6 +73,7 @@ class Store(private val ctx: Context) {
                 startCommand = m["startCommand"] as? String ?: "",
                 icon = IconStyle.sanitize(m["icon"] as? String ?: ""),
                 iconColor = (m["iconColor"] as? Number)?.toInt() ?: -1,
+                json5 = m["json5"] as? Boolean,
             )
         }
     } catch (e: Exception) {
@@ -82,6 +87,7 @@ class Store(private val ctx: Context) {
                     "id" to it.id, "name" to it.name, "host" to it.host, "port" to it.port, "user" to it.user,
                     "useKey" to it.useKey, "keyFile" to it.keyFile, "keyLabel" to it.keyLabel,
                     "startCommand" to it.startCommand, "icon" to it.icon, "iconColor" to it.iconColor,
+                    "json5" to it.json5,
                 )
             },
         )
@@ -95,6 +101,7 @@ class Store(private val ctx: Context) {
         return Settings(
             autoSwitchSeconds = prefs.getInt("autoSwitchSeconds", d.autoSwitchSeconds),
             returnOnJson = prefs.getBoolean("returnOnJson", d.returnOnJson),
+            json5 = prefs.getBoolean("json5", d.json5),
             fontSizeSp = prefs.getInt("fontSizeSp", d.fontSizeSp),
             ptyCols = prefs.getInt("ptyCols", d.ptyCols),
             viewMode = ConnView.fromId(prefs.getString("viewMode", null)),
@@ -106,6 +113,7 @@ class Store(private val ctx: Context) {
         prefs.edit()
             .putInt("autoSwitchSeconds", s.autoSwitchSeconds)
             .putBoolean("returnOnJson", s.returnOnJson)
+            .putBoolean("json5", s.json5)
             .putInt("fontSizeSp", s.fontSizeSp)
             .putInt("ptyCols", s.ptyCols)
             .putString("viewMode", s.viewMode.id)
@@ -195,7 +203,7 @@ class Store(private val ctx: Context) {
             val m = linkedMapOf<String, Any?>(
                 "id" to p.id, "name" to p.name, "host" to p.host, "port" to p.port, "user" to p.user,
                 "useKey" to p.useKey, "keyLabel" to p.keyLabel, "startCommand" to p.startCommand,
-                "icon" to p.icon, "iconColor" to p.iconColor,
+                "icon" to p.icon, "iconColor" to p.iconColor, "json5" to p.json5,
             )
             if (includeKeys && p.keyFile != null) {
                 try {
@@ -248,6 +256,7 @@ class Store(private val ctx: Context) {
                     startCommand = m["startCommand"] as? String ?: "",
                     icon = IconStyle.sanitize(m["icon"] as? String ?: ""),
                     iconColor = (m["iconColor"] as? Number)?.toInt() ?: -1,
+                    json5 = m["json5"] as? Boolean,
                 ),
             )
             ids.add(id)

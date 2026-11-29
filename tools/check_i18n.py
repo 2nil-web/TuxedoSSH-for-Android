@@ -4,7 +4,8 @@
 2. chaque texte garde les mêmes paramètres (%1$s, %2$d…) dans toutes les langues ;
 3. le slogan reste IDENTIQUE dans toutes les langues (translatable="false") ;
 4. chaque R.string.xxx utilisé dans le code existe ; chaque clé est utilisée ;
-5. aucun texte « en dur » ne reste dans Text("…") / label / title… de l'interface."""
+5. aucun texte « en dur » ne reste dans Text("…") / label / title… de l'interface ;
+6. les apostrophes des ressources Android sont échappées (sinon aapt2 refuse la chaîne)."""
 import glob
 import html
 import re
@@ -71,6 +72,13 @@ for lang in LOCALES:
     attrs, value = L[lang].get("slogan", ("", ""))
     if value != SLOGAN:
         err(f"slogan altéré en {lang} : {value!r}")
+
+# Une apostrophe non échappée dans une ressource Android fait échouer aapt2/AGP ("Invalid unicode escape sequence").
+for lang, folder in LOCALES.items():
+    raw = open(f"{RES}/{folder}/strings.xml", encoding="utf-8").read()
+    for m in re.finditer(r'<string name="([\w]+)"[^>]*>(.*?)</string>', raw, re.S):
+        if re.search(r"(?<!\\)'", m.group(2)):
+            err(f"{lang}: apostrophe non échappée dans {m.group(1)}")
 
 used = set()
 for f in glob.glob("app/src/main/kotlin/**/*.kt", recursive=True):

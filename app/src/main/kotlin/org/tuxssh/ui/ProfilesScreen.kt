@@ -508,6 +508,7 @@ fun ProfileEditScreen(vm: SessionViewModel, initial: Profile?, onDone: () -> Uni
     var startCommand by remember { mutableStateOf(initial?.startCommand ?: "") }
     var icon by remember { mutableStateOf(initial?.icon ?: "") }
     var iconColor by remember { mutableStateOf(initial?.iconColor ?: -1) }
+    var json5 by remember { mutableStateOf(initial?.json5) } // null = réglage général
     var importedNow by remember { mutableStateOf<String?>(null) } // clé importée pendant cette édition
     var error by remember { mutableStateOf<String?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -621,6 +622,20 @@ fun ProfileEditScreen(vm: SessionViewModel, initial: Profile?, onDone: () -> Uni
                 }
             }
 
+            Text(stringResource(R.string.json5_section), style = MaterialTheme.typography.titleSmall)
+            Row(Modifier.fillMaxWidth().clickable { json5 = null }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = json5 == null, onClick = { json5 = null })
+                Text(stringResource(R.string.json5_inherit))
+            }
+            Row(Modifier.fillMaxWidth().clickable { json5 = true }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = json5 == true, onClick = { json5 = true })
+                Text(stringResource(R.string.json5_enable))
+            }
+            Row(Modifier.fillMaxWidth().clickable { json5 = false }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = json5 == false, onClick = { json5 = false })
+                Text(stringResource(R.string.json5_disable))
+            }
+
             Text(stringResource(R.string.after_connect), style = MaterialTheme.typography.titleSmall)
             OutlinedTextField(
                 startCommand, { startCommand = it }, Modifier.fillMaxWidth(), singleLine = true,
@@ -650,7 +665,7 @@ fun ProfileEditScreen(vm: SessionViewModel, initial: Profile?, onDone: () -> Uni
                                 id, name.trim(), host, portNum!!, user, useKey,
                                 if (useKey) keyFile else null, if (useKey) keyLabel else null,
                                 startCommand = startCommand.trim(),
-                                icon = icon, iconColor = iconColor,
+                                icon = icon, iconColor = iconColor, json5 = json5,
                             ),
                             previousKeyFile = initial?.keyFile,
                         )

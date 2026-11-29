@@ -79,6 +79,12 @@
     <string name="autoswitch_delay_support">0 = عدم التبديل أبدًا. القيمة الحالية: %1$d ث</string>
     <string name="return_on_json">العودة إلى علامة «المُفسَّرة»</string>
     <string name="return_on_json_hint">عند وصول كتلة JSON صالحة أثناء عرض علامة «الخام»</string>
+    <string name="json5_section">تنسيق JSON5</string>
+    <string name="json5">قبول كتل JSON5</string>
+    <string name="json5_hint">يسمح بالتعليقات والعلامات المفردة والمفاتيح غير المقتبسة والفواصل النهائية والقيم الست عشرية في كتل الخادم. يظل JSON الصارم هو الإعداد الافتراضي.</string>
+    <string name="json5_inherit">استخدام الإعداد العام</string>
+    <string name="json5_enable">تفعيل JSON5</string>
+    <string name="json5_disable">JSON صارم</string>
     <string name="terminal_section">الطرفية</string>
     <string name="font_label">حجم خط علامة «الخام» (8 إلى 30)</string>
     <string name="cols_label">عرض الطرفية الافتراضية (أعمدة، 40 إلى 250)</string>

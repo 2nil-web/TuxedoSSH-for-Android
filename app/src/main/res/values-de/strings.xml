@@ -79,6 +79,12 @@
     <string name="autoswitch_delay_support">0 = nie wechseln. Aktueller Wert: %1$d s</string>
     <string name="return_on_json">Zum Reiter „Interpretiert“ zurückkehren</string>
     <string name="return_on_json_hint">Wenn ein gültiger JSON-Block eintrifft, während der Reiter „Roh“ angezeigt wird</string>
+    <string name="json5_section">JSON5-Format</string>
+    <string name="json5">JSON5-Blöcke akzeptieren</string>
+    <string name="json5_hint">Erlaubt Kommentare, einfache Anführungszeichen, Schlüssel ohne Anführungszeichen, nachfolgende Kommas und Hexadezimalwerte in Serverblöcken. Strenges JSON bleibt die Voreinstellung.</string>
+    <string name="json5_inherit">Allgemeine Einstellung verwenden</string>
+    <string name="json5_enable">JSON5 aktivieren</string>
+    <string name="json5_disable">Strenges JSON</string>
     <string name="terminal_section">Terminal</string>
     <string name="font_label">Schriftgröße des Reiters „Roh“ (8 bis 30)</string>
     <string name="cols_label">Breite des Pseudo-Terminals (Spalten, 40 bis 250)</string>

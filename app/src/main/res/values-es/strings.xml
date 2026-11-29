@@ -79,6 +79,12 @@
     <string name="autoswitch_delay_support">0 = no cambiar nunca. Valor actual: %1$d s</string>
     <string name="return_on_json">Volver a la pestaña interpretada</string>
     <string name="return_on_json_hint">Cuando llega un bloque JSON válido mientras se muestra la pestaña sin procesar</string>
+    <string name="json5_section">Formato JSON5</string>
+    <string name="json5">Aceptar bloques JSON5</string>
+    <string name="json5_hint">Permite comentarios, comillas simples, claves sin comillas, comas finales y valores hexadecimales en los bloques del servidor. El JSON estricto sigue siendo el valor predeterminado.</string>
+    <string name="json5_inherit">Usar la configuración general</string>
+    <string name="json5_enable">Activar JSON5</string>
+    <string name="json5_disable">JSON estricto</string>
     <string name="terminal_section">Terminal</string>
     <string name="font_label">Tamaño de fuente de la pestaña sin procesar (8 a 30)</string>
     <string name="cols_label">Ancho del pseudoterminal (columnas, 40 a 250)</string>

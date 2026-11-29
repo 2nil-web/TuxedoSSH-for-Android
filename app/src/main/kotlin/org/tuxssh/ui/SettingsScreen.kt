@@ -176,6 +176,18 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit) {
                 }
                 Switch(checked = s.returnOnJson, onCheckedChange = { vm.updateSettings(vm.settings.copy(returnOnJson = it)) })
             }
+            Text(stringResource(R.string.json5_section), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.json5))
+                    Text(
+                        stringResource(R.string.json5_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = s.json5, onCheckedChange = { vm.updateSettings(vm.settings.copy(json5 = it)) })
+            }
 
             Text(stringResource(R.string.terminal_section), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(

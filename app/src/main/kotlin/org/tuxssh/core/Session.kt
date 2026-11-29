@@ -97,6 +97,7 @@ class UiSnapshot(
 class SessionModel(
     timeoutMs: Long,
     returnOnJson: Boolean,
+    json5: Boolean = false,
     maxLines: Int = 5000,
     private val clock: () -> Long = { System.currentTimeMillis() },
     private val text: CoreText = CoreText(),
@@ -106,6 +107,7 @@ class SessionModel(
     private val terminal = TerminalBuffer(maxLines)
     private val screens = LinkedHashMap<String, Screen>()
     private val auto = AutoSwitch(timeoutMs, returnOnJson)
+    private var json5Enabled = json5
     private var focusSeq = 0
     private var focusId: String? = null
     private var version = 0L
@@ -116,8 +118,8 @@ class SessionModel(
         synchronized(lock) { auto.onConnected(clock()); dirty = true }
     }
 
-    fun configure(timeoutMs: Long, returnOnJson: Boolean) {
-        synchronized(lock) { auto.timeoutMs = timeoutMs; auto.returnOnJson = returnOnJson }
+    fun configure(timeoutMs: Long, returnOnJson: Boolean, json5: Boolean) {
+        synchronized(lock) { auto.timeoutMs = timeoutMs; auto.returnOnJson = returnOnJson; json5Enabled = json5 }
     }
 
     fun selectTab(t: ViewTab) {
@@ -166,7 +168,7 @@ class SessionModel(
 
     private fun handleBlock(json: String, replies: MutableList<String>, resets: MutableList<String>) {
         val root = try {
-            Json.parse(json)
+            Json.parse(json, json5Enabled)
         } catch (e: JsonException) {
             reportInvalid(e.message ?: "invalid JSON", json)
             return
