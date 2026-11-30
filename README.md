@@ -27,7 +27,7 @@ After this little sidetracking/digression, lets start with ...
 
 An SSH client for Android that interprets JSON blocks emitted by the server to build an interactive interface (buttons, input fields, tables, lists, checkboxes, progress bars), with a raw terminal view for classic shells.
 
-- Protocol specification: [PROTOCOL.md](PROTOCOL.md) (in French)
+- Protocol specification: [PROTOCOL.md](PROTOCOL.md) (in English; [French version](PROTOCOL.fr.md)). [TuxedoSSH for PC](https://github.com/2nil-web/TuxedoSSH) implements the same version 1 protocol.
 - JSON5 server blocks are opt-in: strict JSON remains the default. Enable them in **Settings** or for one connection only (`Use general setting` / `Enable JSON5` / `Strict JSON`). Replies sent by the app are always strict JSON on one line. The accepted grammar is JSON5 (ECMAScript 5.1): comments, trailing commas, unquoted identifiers, single quotes, hexadecimal numbers, `\uXXXX` escapes and JSON5 whitespace/line terminators. ES6-only `\u{...}` escapes are not accepted.
 - Server examples in **bash, Python and Node.js**: [server/](server/README.md) (emitting library, `salut`, `monitor`, and `demo_complete`, which illustrates every case of the protocol)
 - App languages: English, French, Spanish, German, Italian, Portuguese, Arabic and Simplified Chinese, with an in-app selector (immediate and persistent) as well as Android's per-app setting on 13+
@@ -95,7 +95,7 @@ The SVG is based on logos from Wikipedia: check the license of each one before p
 
 ## Languages
 
-The app texts are in `app/src/main/res/values/strings.xml` (English, the default language) and seven `values-*` folders: `fr`, `es`, `de`, `it`, `pt`, `ar` and `zh-rCN`. The slogan is `translatable="false"` and must stay byte-for-byte identical in every locale: `Give your SSH session a smart and fancy look !`. To add a language: copy `values/strings.xml` to `values-xx/`, translate it, add `<locale android:name="xx" />` to `res/xml/locales_config.xml`, add its code to `org.tuxssh.i18n.AppLanguage`, then run `python3 tools/check_i18n.py`. The detailed messages of the JSON parser ("unexpected end"…) stay in English: they are diagnostics for the author of the server script. The sample texts of the `server/` scripts are in French, as are `PROTOCOL.md` and `server/README.md`.
+The app texts are in `app/src/main/res/values/strings.xml` (English, the default language) and seven `values-*` folders: `fr`, `es`, `de`, `it`, `pt`, `ar` and `zh-rCN`. The slogan is `translatable="false"` and must stay byte-for-byte identical in every locale: `Give your SSH session a smart and fancy look !`. To add a language: copy `values/strings.xml` to `values-xx/`, translate it, add `<locale android:name="xx" />` to `res/xml/locales_config.xml`, add its code to `org.tuxssh.i18n.AppLanguage`, then run `python3 tools/check_i18n.py`. The detailed messages of the JSON parser ("unexpected end"…) stay in English: they are diagnostics for the author of the server script. The sample texts of the `server/` scripts and `server/README.md` are in French; the protocol specification is in English, with a [French translation](PROTOCOL.fr.md).
 
 ## Tests outside Android
 

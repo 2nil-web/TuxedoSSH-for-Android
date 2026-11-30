@@ -26,7 +26,7 @@ Voilà donc, après cette brève digression, commençons par une …
 
 Client SSH pour Android qui interprète des blocs JSON émis par le serveur pour construire une interface interactive (boutons, champs, tableaux, listes, cases à cocher, barres de progression), avec une vue « Brut » pour le terminal classique.
 
-- Spécification du protocole : [PROTOCOL.md](PROTOCOL.md)
+- Spécification du protocole : [PROTOCOL.md](PROTOCOL.md) (en anglais ; [version française](PROTOCOL.fr.md)). [TuxedoSSH for PC](https://github.com/2nil-web/TuxedoSSH) implémente le même protocole version 1.
 - Exemples serveur en **bash, Python et Node.js** : [server/](server/README.md) (bibliothèque d'émission, `salut`, `monitor`, et `demo_complete` qui illustre tous les cas du protocole)
 - Langues de l'application : anglais, français, espagnol, allemand, italien, portugais, arabe et chinois simplifié, avec un sélecteur dans l'application (immédiat et persistant) ainsi que le réglage par appli d'Android 13+
 - Licence : MIT
@@ -91,7 +91,7 @@ Le SVG s'appuie sur des logos provenant de Wikipédia : vérifiez la licence de 
 
 ## Langues
 
-Les textes de l'application sont dans `app/src/main/res/values/strings.xml` (anglais, langue par défaut) et sept dossiers `values-*` : `fr`, `es`, `de`, `it`, `pt`, `ar` et `zh-rCN`. Le slogan est marqué `translatable="false"` et doit rester identique octet pour octet dans toutes les langues : `Give your SSH session a smart and fancy look !`. Pour ajouter une langue : copiez `values/strings.xml` dans `values-xx/`, traduisez, ajoutez `<locale android:name="xx" />` dans `res/xml/locales_config.xml`, ajoutez le code dans `org.tuxssh.i18n.AppLanguage`, puis lancez `python3 tools/check_i18n.py`. Les messages détaillés de l'analyseur JSON (« unexpected end »…) restent en anglais : ce sont des diagnostics pour l'auteur du script serveur. Les textes d'exemple des scripts `server/` sont en français ; `PROTOCOL.md` et `server/README.md` aussi.
+Les textes de l'application sont dans `app/src/main/res/values/strings.xml` (anglais, langue par défaut) et sept dossiers `values-*` : `fr`, `es`, `de`, `it`, `pt`, `ar` et `zh-rCN`. Le slogan est marqué `translatable="false"` et doit rester identique octet pour octet dans toutes les langues : `Give your SSH session a smart and fancy look !`. Pour ajouter une langue : copiez `values/strings.xml` dans `values-xx/`, traduisez, ajoutez `<locale android:name="xx" />` dans `res/xml/locales_config.xml`, ajoutez le code dans `org.tuxssh.i18n.AppLanguage`, puis lancez `python3 tools/check_i18n.py`. Les messages détaillés de l'analyseur JSON (« unexpected end »…) restent en anglais : ce sont des diagnostics pour l'auteur du script serveur. Les textes d'exemple des scripts `server/` et `server/README.md` sont en français ; la spécification du protocole est en anglais, avec une [traduction française](PROTOCOL.fr.md).
 
 ## Tests hors Android
 

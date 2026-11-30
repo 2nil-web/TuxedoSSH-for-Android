@@ -1,6 +1,6 @@
 # Exemples serveur (bash, Python, Node.js)
 
-Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'application TuxedoSSH (voir [`../PROTOCOL.md`](../PROTOCOL.md)). Chaque langage a la même organisation et les mêmes exemples ; un exemple JSON5 supplémentaire est propre à bash (voir plus bas) :
+Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'application TuxedoSSH (voir [`../PROTOCOL.md`](../PROTOCOL.md), en anglais ; [version française](../PROTOCOL.fr.md)). Chaque langage a la même organisation et les mêmes exemples ; un exemple JSON5 supplémentaire est propre à bash (voir plus bas) :
 
 | Fichier | Rôle |
 |---|---|

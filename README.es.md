@@ -26,7 +26,7 @@ Tras esta breve digresión, comencemos con...
 
 Un cliente SSH para Android que interpreta bloques JSON emitidos por el servidor para construir una interfaz interactiva (botones, campos de entrada, tablas, listas, casillas de verificación, barras de progreso), con una vista «Sin procesar» para el terminal clásico.
 
-- Especificación del protocolo: [PROTOCOL.md](PROTOCOL.md) (en francés)
+- Especificación del protocolo: [PROTOCOL.md](PROTOCOL.md) (en inglés; [versión en francés](PROTOCOL.fr.md)). [TuxedoSSH for PC](https://github.com/2nil-web/TuxedoSSH) implementa el mismo protocolo versión 1.
 - Ejemplos de servidor en **bash, Python y Node.js**: [server/](server/README.md) (biblioteca de emisión, `salut`, `monitor` y `demo_complete`, que ilustra todos los casos del protocolo)
 - Idiomas de la aplicación: inglés, francés, español, alemán, italiano, portugués, árabe y chino simplificado, con un selector en la aplicación (inmediato y persistente) y también el ajuste por aplicación de Android 13+
 - Licencia: MIT
@@ -91,7 +91,7 @@ El SVG se basa en logotipos procedentes de Wikipedia: compruebe la licencia de c
 
 ## Idiomas
 
-Los textos de la aplicación están en `app/src/main/res/values/strings.xml` (inglés, el idioma por defecto), `values-fr/` y `values-es/`. Para añadir un idioma: copie `values/strings.xml` en `values-xx/`, tradúzcalo, añada `<locale android:name="xx" />` en `res/xml/locales_config.xml` y ejecute `python3 tools/check_i18n.py`. Los mensajes detallados del analizador JSON («unexpected end»…) siguen en inglés: son diagnósticos para el autor del script de servidor. Los textos de ejemplo de los scripts de `server/` están en francés, igual que `PROTOCOL.md` y `server/README.md`.
+Los textos de la aplicación están en `app/src/main/res/values/strings.xml` (inglés, el idioma por defecto), `values-fr/` y `values-es/`. Para añadir un idioma: copie `values/strings.xml` en `values-xx/`, tradúzcalo, añada `<locale android:name="xx" />` en `res/xml/locales_config.xml` y ejecute `python3 tools/check_i18n.py`. Los mensajes detallados del analizador JSON («unexpected end»…) siguen en inglés: son diagnósticos para el autor del script de servidor. Los textos de ejemplo de los scripts de `server/` y `server/README.md` están en francés; la especificación del protocolo está en inglés, con una [traducción al francés](PROTOCOL.fr.md).
 
 ## Pruebas fuera de Android
 
