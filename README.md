@@ -11,7 +11,7 @@
 
 ## The starting point
 
-So the initial idea was to have an Android app allowing to run some commands through a SSH session and have the possibility to interact with the results of these commands through a configurable and customizable GUI.
+The initial idea was to have an Android app allowing to run some commands through a SSH session and have the possibility to interact with the results of these commands through a configurable and customizable GUI.
 
 I first tried various apps that seemed to meet my view such as "SSH Button" or "SSH Command Widget" ... But none of them satisfied my wishes or else were partly or totally in paid access, which results the same to me, as I am not willing to pay for that.
 
