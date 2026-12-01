@@ -26,8 +26,9 @@ Tras esta breve digresión, comencemos con...
 
 Un cliente SSH para Android que interpreta bloques JSON emitidos por el servidor para construir una interfaz interactiva (botones, campos de entrada, tablas, listas, casillas de verificación, barras de progreso), con una vista «Sin procesar» para el terminal clásico.
 
-- Especificación del protocolo: [PROTOCOL.md](PROTOCOL.md) (en inglés; [versión en francés](PROTOCOL.fr.md)). [TuxedoSSH for PC](https://github.com/2nil-web/TuxedoSSH) implementa el mismo protocolo versión 1.
-- Ejemplos de servidor en **bash, Python y Node.js**: [server/](server/README.md) (biblioteca de emisión, `salut`, `monitor` y `demo_complete`, que ilustra todos los casos del protocolo)
+- Especificación normativa: [TuxedoUI protocol versión 1](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.es.md) (`"spec": "tuxedo-ui/1"`; copia local: `../00-TuxedoUIProtocol/PROTOCOL.es.md`). El [PROTOCOL.md](PROTOCOL.md) de este repositorio es un **perfil de implementación no normativo**: enumera el subconjunto admitido y, para cada punto, la sección de la referencia en la que se basa ([perfil en francés](PROTOCOL.fr.md)). [TuxedoSSH for PC](https://github.com/2nil-web/TuxedoSSH) implementa el mismo subconjunto de TuxedoUI protocol versión 1.
+- **JSON estricto es el formato de datos base y el predeterminado** para documentos y respuestas (referencia §1.3). La entrada JSON5 se activa en **Ajustes** o solo para una conexión (`Use general setting` / `Enable JSON5` / `Strict JSON`). La gramática aceptada es JSON5 (ECMAScript 5.1): comentarios, comas finales, claves sin comillas, comillas simples, números hexadecimales, escapes `\uXXXX` y espacios/terminadores de línea JSON5; no se aceptan escapes ES6 `\u{...}`. HJSON no está implementado. Las respuestas son líneas JSON estricto; no se anuncia `replyFormat`, lo que la referencia define como valor predeterminado (§§1.3, 7). Véase [PROTOCOL.md](PROTOCOL.md) §§1–4.
+- Ejemplos de servidor en **bash, Python y Node.js**: [server/](server/README.md) (biblioteca de emisión, `salut`, `monitor` y `demo_complete`, que ilustra todos los casos de este perfil de implementación)
 - Idiomas de la aplicación: inglés, francés, español, alemán, italiano, portugués, árabe y chino simplificado, con un selector en la aplicación (inmediato y persistente) y también el ajuste por aplicación de Android 13+
 - Licencia: MIT
 
@@ -69,7 +70,7 @@ Las versiones de las dependencias están en `gradle/libs.versions.toml` (AGP 8.1
 
 ## Versiones
 
-TuxedoSSH sigue el [versionado semántico 2.0.0](https://semver.org/lang/es/): la API pública es el protocolo (`PROTOCOL.md`, el campo `"v": 1`), las funciones de las bibliotecas de servidor (`server/`) y el comportamiento documentado arriba. Un cambio compatible del protocolo (un campo o elemento opcional nuevo, ignorado por las aplicaciones antiguas) incrementa la versión menor; un cambio que rompiera scripts de servidor existentes incrementa la versión mayor.
+TuxedoSSH sigue el [versionado semántico 2.0.0](https://semver.org/lang/es/): la API pública es el subconjunto admitido de **TuxedoUI protocol versión 1** (`"spec": "tuxedo-ui/1"`, `"v": 1`; véase [PROTOCOL.md](PROTOCOL.md) §8 para las lagunas actuales), las funciones de las bibliotecas de servidor (`server/`) y el comportamiento documentado arriba. Un cambio compatible del protocolo (un campo o elemento opcional nuevo, ignorado por las aplicaciones antiguas) incrementa la versión menor; un cambio que rompiera scripts de servidor existentes incrementa la versión mayor.
 
 - **2.0.0**: cambio de nombre a **TuxedoSSH**, nuevo identificador `org.tuxssh` e icono `SmartTuxSSH`; ocho idiomas con selector integrado; conmutación Normal/Depuración de la vista y confirmación de copia.
 - **1.1.0**: el **servidor puede ordenar la salida del cliente** (`{"v":1,"exit":"session"}` cierra la sesión, `"exit":"app"` cierra también la aplicación; funciones `sm_exit`, `exit_client`, `exitClient`); nuevo icono de la aplicación (fondo del icono adaptable `#FFCCFF`).
@@ -87,11 +88,11 @@ TuxedoSSH sigue el [versionado semántico 2.0.0](https://semver.org/lang/es/): l
 
 `SmartTuxSSH.svg` (en la raíz) es la fuente. Los iconos de Android (adaptable para Android 8+, clásicos cuadrado y redondo para Android 7) y `SmartTuxSSH.png` (512 px) se derivan de él con `bash tools/make_icons.sh` (rsvg-convert e ImageMagick); ya están en el proyecto, el script solo hace falta si modifica el SVG. El fondo del icono adaptable es el rosa claro `#FFCCFF` (`ic_launcher_background` en `colors.xml`, que debe coincidir con `BG` en el script).
 
-El SVG se basa en logotipos procedentes de Wikipedia: compruebe la licencia de cada uno antes de publicar la aplicación, por ejemplo en F-Droid, que solo acepta recursos con licencia libre.
+`SmartTuxSSH.svg` es la variante TuxedoSSH de la mascota incluida con TuxedoUI protocol. Este se publica bajo licencia MIT y su logo (`SmartTux.png` y `SmartTux.svg`) es Copyright © Denis LALANNE; véase la [nota sobre recursos](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/assets/README.md) de referencia.
 
 ## Idiomas
 
-Los textos de la aplicación están en `app/src/main/res/values/strings.xml` (inglés, el idioma por defecto), `values-fr/` y `values-es/`. Para añadir un idioma: copie `values/strings.xml` en `values-xx/`, tradúzcalo, añada `<locale android:name="xx" />` en `res/xml/locales_config.xml` y ejecute `python3 tools/check_i18n.py`. Los mensajes detallados del analizador JSON («unexpected end»…) siguen en inglés: son diagnósticos para el autor del script de servidor. Los textos de ejemplo de los scripts de `server/` y `server/README.md` están en francés; la especificación del protocolo está en inglés, con una [traducción al francés](PROTOCOL.fr.md).
+Los textos de la aplicación están en `app/src/main/res/values/strings.xml` (inglés, el idioma por defecto), `values-fr/` y `values-es/`. Para añadir un idioma: copie `values/strings.xml` en `values-xx/`, tradúzcalo, añada `<locale android:name="xx" />` en `res/xml/locales_config.xml` y ejecute `python3 tools/check_i18n.py`. Los mensajes detallados del analizador JSON («unexpected end»…) siguen en inglés: son diagnósticos para el autor del script de servidor. Los textos de ejemplo de los scripts de `server/` y `server/README.md` están en francés; la **especificación normativa trilingüe** (inglés, francés, español) se mantiene en el [repositorio TuxedoUIProtocol](https://github.com/2nil-web/TuxedoUIProtocol), mientras que [PROTOCOL.md](PROTOCOL.md) y [PROTOCOL.fr.md](PROTOCOL.fr.md) son aquí perfiles de implementación.
 
 ## Pruebas fuera de Android
 
@@ -102,7 +103,7 @@ El núcleo del protocolo (`app/src/main/kotlin/org/tuxssh/core/`, sin dependenci
 - `tools/check_i18n.py`: comprueba que los ocho archivos de traducción tienen las mismas claves y parámetros, que el eslogan es idéntico en todos, que cada `R.string.xxx` del código existe y que ningún texto se ha quedado escrito a mano en la interfaz;
 - `tools/check_imports.py`: detecta imports de Compose que faltan en el código Android (que no se puede compilar fuera de Android Studio);
 - `tools/reflow_md.py`: elimina los saltos de línea innecesarios de los archivos Markdown;
-- `tools/coverage.py`: mide, sobre la salida sin procesar de los tres `demo_complete`, que se emite **cada caso de `PROTOCOL.md`**;
+- `tools/coverage.py`: mide, sobre la salida sin procesar de los tres `demo_complete`, que se emite **cada caso de este perfil de implementación** ([`PROTOCOL.md`](PROTOCOL.md) §7);
 - `tools/run_demos.sh`: ejecuta los escenarios `demo_complete`, `monitor`, `send` y `salut` en bash, Python y Node.js, y luego la medición de cobertura;
 - `tools/KeyCheck.kt` + `tools/gen_keys.py`: genera claves reales (OpenSSH, PEM, PKCS#8, con y sin frase de contraseña; módulos de Python `cryptography` y `bcrypt`) y comprueba la detección del cifrado;
 - `tools/Replay.kt`, `tools/E2E.kt`: herramientas más sencillas (reproducir una salida, probar un clic).

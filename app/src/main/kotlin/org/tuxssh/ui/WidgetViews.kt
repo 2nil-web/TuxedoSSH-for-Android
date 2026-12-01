@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -41,9 +42,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -54,9 +57,12 @@ import org.tuxssh.R
 import org.tuxssh.SessionViewModel
 import org.tuxssh.core.ButtonW
 import org.tuxssh.core.CheckboxW
+import org.tuxssh.core.ContainerW
 import org.tuxssh.core.DividerW
+import org.tuxssh.core.ImageW
 import org.tuxssh.core.InputW
 import org.tuxssh.core.KvW
+import org.tuxssh.core.Layout
 import org.tuxssh.core.ProgressW
 import org.tuxssh.core.Responses
 import org.tuxssh.core.Screen
@@ -64,6 +70,7 @@ import org.tuxssh.core.SelectW
 import org.tuxssh.core.TableW
 import org.tuxssh.core.TextW
 import org.tuxssh.core.UnknownW
+import org.tuxssh.core.Viewport
 import org.tuxssh.core.Widget
 
 /** Les boutons consécutifs sont regroupés sur une même ligne (qui passe à la ligne si nécessaire). */
@@ -94,9 +101,11 @@ private fun group(widgets: List<Widget>): List<Item> {
 }
 
 @Composable
-fun ScreenCard(screen: Screen, vm: SessionViewModel) {
+fun ScreenCard(screen: Screen, vm: SessionViewModel, viewport: Viewport = Viewport.EMPTY) {
     var confirm by remember { mutableStateOf<ButtonW?>(null) }
-    val items = remember(screen) { group(screen.widgets) }
+    // Ordre, visibilité et onglets sont résolus par le cœur selon le point de rupture courant.
+    val items = remember(screen, viewport.breakpoint) { group(Layout.flatten(screen.widgets, viewport.breakpoint)) }
+    val columns = screen.layout.columnsAt(viewport.breakpoint).coerceIn(1, 4)
 
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -112,6 +121,7 @@ fun ScreenCard(screen: Screen, vm: SessionViewModel) {
                 when (item) {
                     is Item.One -> WidgetView(item.widget, screen, vm)
                     is Item.Buttons -> FlowRow(
+                        maxItemsInEachRow = if (screen.layout.type == "grid") columns else Int.MAX_VALUE,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -155,6 +165,8 @@ private fun WidgetView(w: Widget, screen: Screen, vm: SessionViewModel) {
         is SelectW -> SelectView(w, screen, vm)
         is CheckboxW -> CheckboxView(w, screen, vm)
         is ProgressW -> ProgressView(w)
+        is ImageW -> RemoteImage(w.src, w.width ?: 48, w.alt)
+        is ContainerW -> ContainerView(w, screen, vm)
         is UnknownW -> Text(
             stringResource(R.string.widget_unknown, w.type.ifEmpty { stringResource(R.string.widget_no_type) }),
             style = MaterialTheme.typography.bodySmall,
@@ -309,8 +321,12 @@ private fun InputView(w: InputW, screen: Screen, vm: SessionViewModel) {
                 w.numeric -> KeyboardType.Number
                 else -> KeyboardType.Text
             },
+            imeAction = ImeAction.Done,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        keyboardActions = KeyboardActions(onDone = { vm.commitValue(screen.id, w.id, vm.values[key] ?: w.default) }),
+        modifier = Modifier
+            .fillMaxWidth()
+            .onFocusChanged { vm.focusEvent(screen.id, w.id, it.isFocused) },
     )
 }
 
@@ -336,7 +352,7 @@ private fun SelectView(w: SelectW, screen: Screen, vm: SessionViewModel) {
                     DropdownMenuItem(
                         text = { Text(o.label) },
                         onClick = {
-                            vm.setValue(screen.id, w.id, o.value)
+                            vm.commitValue(screen.id, w.id, o.value)
                             open = false
                         },
                     )
@@ -353,10 +369,22 @@ private fun CheckboxView(w: CheckboxW, screen: Screen, vm: SessionViewModel) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable { vm.setValue(screen.id, w.id, (!checked).toString()) },
+            .clickable { vm.commitValue(screen.id, w.id, (!checked).toString()) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = checked, onCheckedChange = { vm.setValue(screen.id, w.id, it.toString()) })
+        Checkbox(checked = checked, onCheckedChange = { vm.commitValue(screen.id, w.id, it.toString()) })
         Text(w.label)
+    }
+}
+
+@Composable
+private fun ContainerView(w: ContainerW, screen: Screen, vm: SessionViewModel) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        w.label?.takeIf { it.isNotEmpty() }?.let {
+            Text(it, style = MaterialTheme.typography.titleMedium)
+        }
+        for (child in w.children) {
+            WidgetView(child, screen, vm)
+        }
     }
 }

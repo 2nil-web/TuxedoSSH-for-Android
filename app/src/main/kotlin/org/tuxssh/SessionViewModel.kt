@@ -93,6 +93,10 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
     private var outbox: Channel<String>? = null
     private var job: Job? = null
 
+    /** Dernière zone connue, conservée pour l'annoncer dans `hello` dès la création du modèle. */
+    private var viewportWidth = 0
+    private var viewportHeight = 0
+
     /**
      * Dernier mot de passe / phrase secrète saisi, gardé EN MÉMOIRE SEULEMENT, le temps que la page de
      * session reste ouverte, pour pouvoir se reconnecter sans le redemander. Effacé par [disconnect].
@@ -142,6 +146,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                 mustBeObject = str(R.string.core_must_be_object),
             ),
         )
+        if (viewportWidth > 0 || viewportHeight > 0) m.setViewport(viewportWidth, viewportHeight)
         val box = Channel<String>(Channel.UNLIMITED)
         model = m
         outbox = box
@@ -209,6 +214,7 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
                         if (n < 0 || !isActive) break
                         val r = m.feed(buf, n)
                         r.resetScreens.forEach { clearValues(it) }
+                        refreshValuesFromModel()
                         r.replies.forEach { box.trySend(it) }
                         r.exit?.let { k -> viewModelScope.launch { onServerExit(m, k) } }
                     }
@@ -345,19 +351,58 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
 
     fun sendLine(text: String) = sendRaw(text + "\n")
 
+    /** Clic sur un bouton : le cœur applique les handlers avant l'action par défaut. */
     fun onButton(screen: Screen, b: ButtonW) {
-        val send = b.send
-        if (send != null) {
-            sendRaw(send + (if (b.newline) "\n" else ""))
-        } else {
-            val vals = Responses.collectValues(screen, values)
-            sendRaw(Responses.click(screen.id, b.id, vals))
-        }
+        val m = model ?: return
+        m.userActivity()
+        sendReplies(m.onButton(screen.id, b.id))
     }
 
+    /** Saisie en cours : met à jour la valeur et exécute les handlers `input`. */
     fun setValue(screenId: String, widgetId: String, value: String) {
         values[Responses.valueKey(screenId, widgetId)] = value
-        model?.userActivity()
+        val m = model ?: return
+        m.userActivity()
+        sendReplies(m.setValue(screenId, widgetId, value))
+    }
+
+    /** Valeur validée (Entrée, sélection, case) : exécute les handlers `change` et émet `change`. */
+    fun commitValue(screenId: String, widgetId: String, value: String) {
+        values[Responses.valueKey(screenId, widgetId)] = value
+        val m = model ?: return
+        m.userActivity()
+        sendReplies(m.commitValue(screenId, widgetId, value))
+    }
+
+    fun focusEvent(screenId: String, widgetId: String, focused: Boolean) {
+        sendReplies(model?.focusEvent(screenId, widgetId, focused) ?: return)
+    }
+
+    fun submit(screenId: String) {
+        sendReplies(model?.submit(screenId) ?: return)
+    }
+
+    /** Zone disponible annoncée dans `hello` et dans les événements ; génère `resize` si le breakpoint change. */
+    fun updateViewport(width: Int, height: Int) {
+        viewportWidth = width
+        viewportHeight = height
+        val m = model ?: return
+        sendReplies(m.setViewport(width, height))
+        ui = m.snapshot()
+    }
+
+    private fun sendReplies(replies: List<String>) {
+        if (replies.isEmpty()) return
+        replies.forEach { outbox?.trySend(it) }
+        refreshValuesFromModel()
+        model?.let { ui = it.snapshot() }
+    }
+
+    /** Recopie les valeurs du cœur (où les handlers peuvent les avoir modifiées) vers la carte Compose. */
+    private fun refreshValuesFromModel() {
+        val stored = model?.currentValues() ?: return
+        values.keys.filter { it !in stored }.forEach { values.remove(it) }
+        for ((k, v) in stored) values[k] = v
     }
 
     private fun clearValues(screenId: String) {

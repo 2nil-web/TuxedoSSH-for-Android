@@ -3,7 +3,7 @@
 # À lancer dans une session ouverte depuis l'application TuxedoSSH :   bash demo_complete.sh
 # (ou comme « Commande à lancer » de la connexion : bash ~/tuxssh/demo_complete.sh)
 #
-# Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Icônes · Boutons « send »
+# Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Protocole v1 · Icônes · Boutons « send »
 cd "$(dirname "$0")" || exit 1
 # shellcheck source=tuxssh.sh
 source ./tuxssh.sh
@@ -34,6 +34,7 @@ menu() {
         "$(sm_button 'Progression' progress secondary)" \
         "$(sm_button 'Cas limites' limits secondary)" \
         "$(sm_button 'Icônes PNG / SVG' icons secondary)" \
+        "$(sm_button 'Protocole v1 (layout, tuxjson)' v1 secondary)" \
         "$(sm_button 'Boutons send' send outline)" \
         "$(sm_button 'Quitter la session (exit)' exit_session outline 'Fermer la session depuis le serveur ?')" \
         "$(sm_button "Quitter l'application (exit app)" exit_app outline "Fermer toute l'application depuis le serveur ?")" \
@@ -142,6 +143,24 @@ page_send() {
         "$(sm_send 'Relancer la démo' 'bash demo_complete.sh' primary)"
 }
 
+# Protocole v1 : les nouveautés (layout/theme/state/on/scripts, interpolation, tuxjson, mode update).
+# Le SVG est encodé dans une URI data: image/svg+xml;base64 (couverture du widget image).
+page_v1() {
+    local img="data:image/svg+xml;base64,$(printf '%s' "$SVG_RAW" | base64 | tr -d '\n\r')"
+    sm_emit "{\"v\":1,\"id\":\"v1\",\"title\":\"Protocole v1\",\"mode\":\"replace\",\"layout\":{\"type\":\"grid\",\"columns\":{\"xs\":1,\"md\":2}},\"theme\":{\"accent\":\"#E53935\"},\"state\":{\"n\":0},\"scripts\":{\"tuxjson\":{\"inc\":{\"state\":{\"n\":\"{{state.n + 1}}\"},\"setWidget\":{\"counter\":{\"text\":\"Compteur : {{state.n}}\"}}}}},\"on\":{\"click\":[{\"match\":\"#v1_inc\",\"lang\":\"tuxjson\",\"code\":{\"call\":\"inc\"}},{\"match\":\"#v1_patch\",\"lang\":\"tuxjson\",\"code\":{\"update\":{\"v1\":{\"mode\":\"update\",\"widgets\":[{\"id\":\"counter\",\"text\":\"Patch appliqué. Compteur : {{state.n}}\"}]}}}}]},\"widgets\":[\
+{\"type\":\"text\",\"id\":\"counter\",\"text\":\"Compteur : {{state.n}}\",\"span\":2,\"order\":1},\
+{\"type\":\"image\",\"src\":\"$(sm_esc "$img")\",\"width\":32,\"alt\":\"Pastèque\"},\
+{\"type\":\"table\",\"columns\":[\"Table dense\"],\"rows\":[[\"oui\"]],\"dense\":true,\"class\":\"compact\"},\
+{\"type\":\"input\",\"id\":\"who\",\"kind\":\"text\",\"label\":\"Nom\",\"default\":\"Tux\",\"show\":\"xs\"},\
+{\"type\":\"row\",\"children\":[{\"type\":\"text\",\"text\":\"rangée\"}]},\
+{\"type\":\"column\",\"children\":[{\"type\":\"text\",\"text\":\"colonne\"}]},\
+{\"type\":\"grid\",\"columns\":2,\"children\":[{\"type\":\"text\",\"text\":\"case\"}]},\
+{\"type\":\"tabs\",\"children\":[{\"type\":\"text\",\"text\":\"onglet\",\"label\":\"Un\"}]},\
+$(sm_button 'Incrémenter (tuxjson)' v1_inc primary),\
+$(sm_button 'Mettre à jour (tuxjson)' v1_patch secondary),\
+$(sm_button 'Fermer' close:v1 outline)]}"
+}
+
 # ------------------------------------------------------------------ actions
 
 show_result() { # titre, éléments...
@@ -212,6 +231,9 @@ while sm_read_event; do
         log)            LOG_COUNT=0; page_log "Journal vide." ;;
         progress)       page_progress ;;
         limits)         page_limits ;;
+        v1)             page_v1 ;;
+        v1_inc|v1_patch) # handlers tuxjson côté client : le serveur ne reçoit aucun click pour ces boutons
+                        : ;;
         icons)          page_icons ;;
         icon_remove)    # « icon »:null retire l'icône de la carte ; comme pour title, le bloc doit comporter « widgets »
                         sm_emit "{\"v\":1,\"id\":\"icons\",\"icon\":null,\"mode\":\"append\",\"widgets\":[$(sm_text "Icône de la carte retirée (icon: null)." muted)]}" ;;
@@ -231,7 +253,7 @@ while sm_read_event; do
         exit_session)   sm_exit session; exit 0 ;;   # le serveur ordonne la sortie : retour à la liste des connexions
         exit_app)       sm_exit app; exit 0 ;;       # idem, et l'application se ferme
         quit)
-            for id in menu widgets form result log progress limits unicode icons main shell; do sm_clear "$id"; done
+            for id in menu widgets form result log progress limits v1 unicode icons main shell; do sm_clear "$id"; done
             echo "Au revoir."
             exit 0 ;;
     esac

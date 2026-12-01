@@ -8,8 +8,11 @@ sealed class StreamEvent {
     /** Contenu d'un bloc JSON (non encore analysé). */
     data class Block(val json: String) : StreamEvent()
 
-    /** Bloc abandonné car dépassant la taille maximale. */
+    /** Bloc abandonné car dépassant la taille maximale ([size] en octets UTF-8). */
     data class Overflow(val size: Int) : StreamEvent()
+
+    /** Bloc invalide (par exemple ESC brut dans la charge utile OSC). */
+    data class Invalid(val reason: String) : StreamEvent()
 }
 
 /**
@@ -32,7 +35,8 @@ class StreamParser(private val maxPayload: Int = 1 shl 20) {
     private val head = StringBuilder()
     private val payload = StringBuilder()
     private val text = StringBuilder()
-    private var payloadLen = 0
+    /** Taille courante de la charge utile, en octets UTF-8 (le budget protocole est de 1 MiB). */
+    private var payloadBytes = 0
     private var overflow = false
 
     fun feed(chunk: String): List<StreamEvent> {
@@ -61,7 +65,7 @@ class StreamParser(private val maxPayload: Int = 1 shl 20) {
                         head.setLength(0)
                         flushText(out)
                         payload.setLength(0)
-                        payloadLen = 0
+                        payloadBytes = 0
                         overflow = false
                         state = St.PAYLOAD
                     }
@@ -85,17 +89,23 @@ class StreamParser(private val maxPayload: Int = 1 shl 20) {
                 if (c == '\\') {
                     endBlock(out)
                 } else {
-                    appendPayload(ESC)
-                    state = St.PAYLOAD
+                    // ESC brut dans la charge utile : on termine le bloc localement et on signale l'erreur,
+                    // sans laisser l'ESC fuiter dans le JSON.
+                    flushText(out)
+                    out.add(StreamEvent.Invalid("raw ESC in OSC payload"))
+                    payload.setLength(0)
+                    payloadBytes = 0
+                    overflow = false
+                    state = St.NORMAL
                     step(c, out)
                 }
         }
     }
 
     private fun appendPayload(c: Char) {
-        payloadLen++
+        payloadBytes += utf8Len(c)
         if (overflow) return
-        if (payload.length >= maxPayload) {
+        if (payloadBytes > maxPayload) {
             overflow = true
             payload.setLength(0)
         } else {
@@ -104,11 +114,20 @@ class StreamParser(private val maxPayload: Int = 1 shl 20) {
     }
 
     private fun endBlock(out: MutableList<StreamEvent>) {
-        out.add(if (overflow) StreamEvent.Overflow(payloadLen) else StreamEvent.Block(payload.toString()))
+        out.add(if (overflow) StreamEvent.Overflow(payloadBytes) else StreamEvent.Block(payload.toString()))
         payload.setLength(0)
-        payloadLen = 0
+        payloadBytes = 0
         overflow = false
         state = St.NORMAL
+    }
+
+    /** Longueur UTF-8 d'un code point Java (char seul ou paire suppléante). */
+    private fun utf8Len(c: Char): Int = when {
+        c.code <= 0x7f -> 1
+        c.code <= 0x7ff -> 2
+        Character.isHighSurrogate(c) -> 2 // moitié d'une paire : le total 4 sera compté sur la low surrogate
+        Character.isLowSurrogate(c) -> 2
+        else -> 3
     }
 
     private fun flushText(out: MutableList<StreamEvent>) {

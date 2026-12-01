@@ -75,6 +75,14 @@ ping
 ? hello reçu : TuxedoSSH, protocole 1
 close:unicode
 close:limits
+v1
+? [v1] titre=Protocole v1
+? Compteur : 0
+v1_inc
+? Compteur : 1
+v1_patch
+? Patch appliqué. Compteur : 1
+close:v1
 icons
 ? [icons] titre=Icônes icône=SVG
 ? ButtonW(id=b_icon_svg, label=SVG (fichier)

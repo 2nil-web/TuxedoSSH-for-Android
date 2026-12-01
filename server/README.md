@@ -1,6 +1,6 @@
 # Exemples serveur (bash, Python, Node.js)
 
-Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'application TuxedoSSH (voir [`../PROTOCOL.md`](../PROTOCOL.md), en anglais ; [version française](../PROTOCOL.fr.md)). Chaque langage a la même organisation et les mêmes exemples ; un exemple JSON5 supplémentaire est propre à bash (voir plus bas) :
+Ces dossiers montrent comment **émettre des blocs** et **lire les clics** du moteur TuxedoSSH for Android. La spécification normative est [TuxedoUI protocol version 1](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.fr.md) (`"spec": "tuxedo-ui/1"` ; copie locale : `../00-TuxedoUIProtocol/PROTOCOL.fr.md`). Les exemples ci-dessous suivent le [profil d’implémentation](../PROTOCOL.fr.md) de ce dépôt, qui indique pour chaque point la section de la référence utilisée ([profil anglais](../PROTOCOL.md)). Chaque langage a la même organisation et les mêmes exemples ; un exemple JSON5 supplémentaire est propre à bash (voir plus bas) :
 
 | Fichier | Rôle |
 |---|---|
@@ -11,7 +11,7 @@ Ces dossiers montrent comment **émettre des blocs** et **lire les clics** de l'
 
 Le dossier `icons/` contient de petites icônes d'exemple (`star.svg`, `bell.svg`, `check.png`) utilisées par la page « Icônes PNG / SVG » de `demo_complete`. Un bouton avec icône s'écrit par exemple `sm.button("Étoile", id="star", icon=sm.icon_file("icons/star.svg"))` ; une chaîne `<svg …>` est aussi acceptée telle quelle (voir « Icônes » dans [`../PROTOCOL.md`](../PROTOCOL.md)).
 
-`bash/json5.sh` est un exemple propre à bash : il montre des blocs JSON5 **écrits à la main** (commentaires, clés non citées, guillemets simples, nombres hexadécimaux, virgules finales, échappements `\xHH` / `\uXXXX`). Les fonctions `sm_*` produisent du JSON strict : pour du JSON5, écrivez le bloc vous-même et envoyez-le avec `sm_emit` (ou `sm_emit_st`). JSON5 doit être activé dans les réglages généraux de l'application ou pour la connexion en cours ; sans cela, ces blocs sont refusés et remplacés par une carte d'erreur.
+`bash/json5.sh` est un exemple propre à bash : il montre des blocs JSON5 **écrits à la main** (commentaires, clés non citées, guillemets simples, nombres hexadécimaux, virgules finales, échappements `\xHH` / `\uXXXX`). Les fonctions `sm_*` produisent du JSON strict, format de base et défaut de la référence (§1.3) : pour du JSON5, écrivez le bloc vous-même et envoyez-le avec `sm_emit` (ou `sm_emit_st`). JSON5 doit être activé dans les réglages généraux de l'application ou pour la connexion en cours ; sans cela, ces blocs sont refusés et remplacés par une carte d'erreur. Les bibliothèques n'émettent pas `spec` ni `replyFormat` : les réponses restent en JSON strict, ce qui correspond au défaut défini en §§1.3 et 7 de la référence.
 
 ## Lancer un exemple
 
@@ -25,7 +25,7 @@ bash bash/demo_complete.sh    python3 python/demo_complete.py    node node/demo_
 
 Ou mettez la commande dans **« Commande à lancer »** de la connexion (par exemple `exec python3 ~/server/python/demo_complete.py`) : elle part toute seule à la connexion, et avec `exec` la session se ferme à la fin du script (l'application propose alors **Reconnecter**).
 
-Si l'application n'est pas là (terminal ordinaire), les exemples le détectent (`ping`/`hello`) et affichent un message texte au lieu de blocs illisibles.
+Si le moteur TuxedoUI n'est pas là (terminal ordinaire), les exemples le détectent avec `ping`/`hello` (référence §§7, 8) et affichent un message texte au lieu de blocs illisibles.
 
 ## Les trois bibliothèques
 
@@ -81,4 +81,4 @@ with sm.NoEcho():                       # sinon les réponses JSON s'afficheraie
 
 ## Tester ces exemples
 
-`tools/run_demos.sh` (à la racine du projet) joue, pour chaque langage, des scénarios de clics à travers le vrai cœur de l'application, puis `tools/coverage.py` vérifie que `demo_complete` émet chacun des cas du protocole. Pour ajouter un cas, ajoutez-le aux trois `demo_complete` et au scénario `tools/scenarios/demo_complete.steps`.
+`tools/run_demos.sh` (à la racine du projet) joue, pour chaque langage, des scénarios de clics à travers le vrai cœur du moteur, puis `tools/coverage.py` vérifie que `demo_complete` émet chacun des cas du **profil d’implémentation** ([`../PROTOCOL.md`](../PROTOCOL.md) §7), c’est-à-dire le sous-ensemble de TuxedoUI protocol v1 réellement pris en charge. Pour ajouter un cas, ajoutez-le aux trois `demo_complete` et au scénario `tools/scenarios/demo_complete.steps`.

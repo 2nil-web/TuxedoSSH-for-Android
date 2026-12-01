@@ -46,7 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -151,7 +153,13 @@ fun SessionScreen(vm: SessionViewModel) {
         },
     ) { pad ->
         // consumeWindowInsets : « pad » compte déjà les barres système, imePadding n'ajoute alors que la part du clavier.
-        Column(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().imePadding()) {
+        val density = LocalDensity.current
+        Column(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().imePadding().onGloballyPositioned { pos ->
+            vm.updateViewport(
+                with(density) { pos.size.width.toDp().value.toInt() },
+                with(density) { pos.size.height.toDp().value.toInt() },
+            )
+        }) {
             if (conn is ConnState.Closed) {
                 Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -229,7 +237,7 @@ private fun InterpretedTab(vm: SessionViewModel) {
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(ui.screens, key = { it.id }) { screen -> ScreenCard(screen, vm) }
+        items(ui.screens, key = { it.id }) { screen -> ScreenCard(screen, vm, ui.viewport) }
     }
 }
 

@@ -3,7 +3,7 @@
 À lancer dans une session ouverte depuis l'application TuxedoSSH :   python3 demo_complete.py
 (ou comme « Commande à lancer » de la connexion : python3 ~/tuxssh/demo_complete.py)
 
-Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Icônes · Boutons « send »
+Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Protocole v1 · Icônes · Boutons « send »
 """
 import os
 import sys
@@ -29,6 +29,7 @@ def menu():
         sm.button("Modes d'écran", id="log", style="secondary"),
         sm.button("Progression", id="progress", style="secondary"),
         sm.button("Cas limites", id="limits", style="secondary"),
+        sm.button("Protocole v1 (layout, tuxjson)", id="v1", style="secondary"),
         sm.button("Icônes PNG / SVG", id="icons", style="secondary"),
         sm.button("Boutons send", id="send", style="outline"),
         sm.button("Quitter la session (exit)", id="exit_session", style="outline", confirm="Fermer la session depuis le serveur ?"),
@@ -118,6 +119,41 @@ def page_limits():
         sm.button("Ping", id="ping", style="secondary"),
         sm.button("Fermer", id="close:limits", style="outline"),
     ], title="Cas limites")
+
+
+def page_v1():
+    """Protocole v1 : layout/theme/state/on/scripts, interpolation, tuxjson, mode update."""
+    img = sm.icon_file(os.path.join(ICONS, "bell.svg"))
+    sm.emit({
+        "v": 1, "id": "v1", "title": "Protocole v1", "mode": "replace",
+        "layout": {"type": "grid", "columns": {"xs": 1, "md": 2}}, "theme": {"accent": "#E53935"},
+        "state": {"n": 0},
+        "scripts": {"tuxjson": {"inc": {
+            "state": {"n": "{{state.n + 1}}"},
+            "setWidget": {"counter": {"text": "Compteur : {{state.n}}"}},
+        }}},
+        "on": {"click": [
+            {"match": "#v1_inc", "lang": "tuxjson", "code": {"call": "inc"}},
+            {"match": "#v1_patch", "lang": "tuxjson", "code": {"update": {
+                "v1": {"mode": "update", "widgets": [
+                    {"id": "counter", "text": "Patch appliqué. Compteur : {{state.n}}"},
+                ]},
+            }}},
+        ]},
+        "widgets": [
+            {"type": "text", "id": "counter", "text": "Compteur : {{state.n}}", "span": 2, "order": 1},
+            {"type": "image", "src": img, "width": 32, "alt": "Pastèque"},
+            sm.table(["Table dense"], [["oui"]]) | {"dense": True, "class": "compact"},
+            {"type": "input", "id": "who", "kind": "text", "label": "Nom", "default": "Tux", "show": "xs"},
+            {"type": "row", "children": [sm.text("rangée")]},
+            {"type": "column", "children": [sm.text("colonne")]},
+            {"type": "grid", "columns": 2, "children": [sm.text("case")]},
+            {"type": "tabs", "children": [{**sm.text("onglet"), "label": "Un"}]},
+            sm.button("Incrémenter (tuxjson)", id="v1_inc"),
+            sm.button("Mettre à jour (tuxjson)", id="v1_patch", style="secondary"),
+            sm.button("Fermer", id="close:v1", style="outline"),
+        ],
+    })
 
 
 def page_icons():
@@ -229,6 +265,10 @@ def main():
                 page_progress()
             elif b == "limits":
                 page_limits()
+            elif b == "v1":
+                page_v1()
+            elif b in ("v1_inc", "v1_patch"):
+                pass  # handlers tuxjson côté client : aucun click n'est envoyé au serveur
             elif b == "icons":
                 page_icons()
             elif b == "icon_remove":
@@ -269,7 +309,7 @@ def main():
                 sm.exit_client("app" if b == "exit_app" else "session")
                 return 0
             elif b == "quit":
-                for i in ("menu", "widgets", "form", "result", "log", "progress", "limits", "unicode", "icons", "main", "shell"):
+                for i in ("menu", "widgets", "form", "result", "log", "progress", "limits", "v1", "unicode", "icons", "main", "shell"):
                     sm.clear(i)
                 print("Au revoir.", flush=True)
                 return 0

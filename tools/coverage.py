@@ -132,17 +132,47 @@ def checks(d):
     add("progress : percent (0 à 100)", any("percent" in w for w in pg))
     add("progress : indéterminée", any("value" not in w and "percent" not in w for w in pg))
     add("progress : texte", any(w.get("text") for w in pg))
-    known = {"text", "divider", "table", "kv", "button", "input", "select", "checkbox", "progress"}
+    # ---- protocole v1 : identifiant de spec, réponses, layout, état, handlers, images, conteneurs
+    add("hello : spec tuxedo-ui/1", any(b.get("spec") == "tuxedo-ui/1" for b in B))
+    add("ping (hello complet)", any(b.get("ping") is True for b in B))
+    add("écran : layout", any(isinstance(b.get("layout"), dict) for b in B))
+    add("écran : layout.columns par breakpoint", any(isinstance((b.get("layout") or {}).get("columns"), dict) for b in B))
+    add("écran : theme", any(isinstance(b.get("theme"), dict) for b in B))
+    add("écran : state", any(isinstance(b.get("state"), dict) for b in B))
+    add("écran : on (handlers)", any(isinstance(b.get("on"), dict) for b in B))
+    add("écran : scripts", any(isinstance(b.get("scripts"), dict) for b in B))
+    add("handler : langage tuxjson", any(
+        h.get("lang") == "tuxjson"
+        for b in B for hs in (b.get("on") or {}).values() for h in (hs if isinstance(hs, list) else [hs])
+        if isinstance(h, dict)
+    ))
+    add("mode update", any(b.get("mode") == "update" for b in B))
+    add("widget : image", of_type(d, "image"))
+    add("widget : image data URI", any(str(w.get("src", "")).startswith("data:image/") for w in of_type(d, "image")))
+    for kind in ("row", "column", "grid", "tabs"):
+        add(f"conteneur : {kind}", of_type(d, kind))
+    add("input : kind explicite", any(w.get("kind") in {"text", "password", "number", "email", "search"} for w in ip))
+    add("table : dense", any(w.get("dense") is True for w in t))
+    add("champs communs : span/order/show/hide/grow/class", any(
+        any(k in w for k in ("span", "order", "show", "hide", "grow", "class")) for w in W
+    ))
+
+    known = {"text", "divider", "table", "kv", "button", "input", "select", "checkbox", "progress", "image",
+             "row", "column", "grid", "tabs"}
     add("élément inconnu (affiché en gris)", any(w.get("type") not in known for w in W))
+    common = {"type", "id", "style", "span", "order", "show", "hide", "grow", "class", "on", "icon"}
     fields = {
-        "text": {"type", "text", "style"}, "divider": {"type"}, "table": {"type", "columns", "rows"},
-        "kv": {"type", "items"},
-        "button": {"type", "label", "id", "style", "send", "newline", "confirm"},
-        "input": {"type", "id", "label", "default", "placeholder", "secret", "numeric"},
-        "select": {"type", "id", "label", "options", "default"},
-        "checkbox": {"type", "id", "label", "default"},
-        "progress": {"type", "label", "value", "percent", "text"},
+        "text": {"text"}, "divider": set(), "table": {"columns", "rows", "dense"},
+        "kv": {"items"},
+        "button": {"label", "send", "newline", "confirm"},
+        "input": {"label", "default", "placeholder", "secret", "numeric", "kind"},
+        "select": {"label", "options", "default"},
+        "checkbox": {"label", "default"},
+        "progress": {"label", "value", "percent", "text"},
+        "image": {"src", "width", "alt"},
+        "row": {"children"}, "column": {"children"}, "grid": {"children", "columns"}, "tabs": {"children"},
     }
+    fields = {k: v | common for k, v in fields.items()}
     add("champ inconnu ignoré (dans un élément connu)",
         any(w.get("type") in fields and set(w) - fields[w["type"]] for w in W))
     add("texte hors BMP (émoji) dans un bloc", any(ord(c) > 0xFFFF for b in B for c in json.dumps(b, ensure_ascii=False)))

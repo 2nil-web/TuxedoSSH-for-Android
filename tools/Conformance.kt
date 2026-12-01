@@ -23,7 +23,16 @@ fun main(args: Array<String>) {
     val input = InputStreamReader(proc.inputStream, Charsets.UTF_8)
     val model = SessionModel(timeoutMs = 0, returnOnJson = true)
     model.onConnected()
+    model.setViewport(1000, 800)
     val typed = HashMap<String, String>() // saisies, clés « idEcran/idChamp » (comme SessionViewModel.values)
+
+    /** Recopie les saisies du banc dans le cœur, pour que `ctx.values` et `change` les voient. */
+    fun syncTyped() {
+        for (s in model.snapshot().screens) {
+            val prefix = "${s.id}/"
+            model.syncValues(s.id, typed.filterKeys { it.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) })
+        }
+    }
     var failures = 0
     var lastDump = ""
 
@@ -47,7 +56,8 @@ fun main(args: Array<String>) {
                 if (n < 0) return
                 val r = model.feed(buf, n)
                 r.resetScreens.forEach { id -> typed.keys.removeAll { it.startsWith("$id/") } }
-                r.replies.forEach { send(it) } // l'application répond « hello » à un ping
+                syncTyped()
+                r.replies.forEach { send(it) } // l'application répond « hello » aux événements
                 r.exit?.let { exits.add(it.name) }
                 last = System.currentTimeMillis()
             } else {
@@ -109,13 +119,12 @@ fun main(args: Array<String>) {
         val (screen, button) = found
         for ((k, v) in values) typed[Responses.valueKey(screen.id, k.toString())] = v.toString()
         if (button.confirm != null) println("   (confirmation acceptée : « ${button.confirm} »)")
-        if (button.send != null) {
-            println("   → envoyé au shell : «${button.send}» newline=${button.newline}")
-            send(button.send + if (button.newline) "\n" else "")
-        } else {
-            val click = Responses.click(screen.id, button.id, Responses.collectValues(screen, typed))
-            print("   → $click")
-            send(click)
+        // Le cœur applique les handlers (tuxjson) avant l'action par défaut, comme dans l'application.
+        syncTyped()
+        val replies = model.onButton(screen.id, button.id)
+        for (reply in replies) {
+            print("   → $reply")
+            send(reply)
         }
         pump(idleMs = 350)
         lastDump = dump()

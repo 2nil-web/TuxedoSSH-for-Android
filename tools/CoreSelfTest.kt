@@ -153,7 +153,15 @@ fun main() {
     fun osc(json: String) = "\u001b]7770;$json\u0007"
 
     var r = feed("bonjour\r\n" + osc("""{"v":1,"ping":true}"""))
-    eq("ping -> hello", r.replies, listOf("""{"event":"hello","app":"TuxedoSSH","protocol":1}""" + "\n"))
+    eq("ping -> une réponse", r.replies.size, 1)
+    val hello = Json.parse(r.replies[0].trim()) as Map<*, *>
+    eq("hello.event", hello["event"], "hello")
+    eq("hello.protocol", hello["protocol"], 1L)
+    eq("hello.spec", hello["spec"], "tuxedo-ui/1")
+    eq("hello.replyFormat", hello["replyFormat"], "json")
+    eq("hello.languages", hello["languages"], listOf("tuxjson"))
+    check("hello.viewport", (hello["viewport"] as? Map<*, *>)?.containsKey("breakpoint") == true)
+    check("hello.engine", (hello["engine"] as? String)?.startsWith("TuxedoSSH/") == true)
     eq("ping ne crée pas d'écran", m.snapshot().screens.size, 0)
     eq("texte brut", m.snapshot().lines.map { it.plain }, listOf("bonjour", ""))
 
@@ -198,8 +206,14 @@ fun main() {
     eq("sans saisie : défaut", Responses.collectValues(salut, emptyMap()), mapOf("prenom" to ""))
     eq("saisie d'un autre écran ignorée", Responses.collectValues(salut, mapOf(Responses.valueKey("autre", "prenom") to "X")), mapOf("prenom" to ""))
     val click = Responses.click("f", "go", vals)
-    eq("click JSON", click, """{"event":"click","screen":"f","button":"go","values":{"host":"x\"y","proto":"ssh","v":true}}""" + "\n")
-    check("click réparsable", Json.parse(click.trim()) is Map<*, *>)
+    val clickObj = Json.parse(click.trim()) as Map<*, *>
+    eq("click.event", clickObj["event"], "click")
+    eq("click.screen", clickObj["screen"], "f")
+    eq("click.button", clickObj["button"], "go")
+    eq("click.widget", clickObj["widget"], "go")
+    eq("click.values", clickObj["values"], vals)
+    check("click viewport/t", clickObj.containsKey("viewport") && clickObj.containsKey("t"))
+    check("click réparsable", clickObj is Map<*, *>)
 
     // append / replace / clear
     feed(osc("""{"id":"f","mode":"append","widgets":[{"type":"text","text":"+"}]}"""))
@@ -332,25 +346,30 @@ fun main() {
     val svgRaw = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>"
     eq("icône: svg brut", Icons.parse(svgRaw), IconRef(IconKind.SVG, false, svgRaw))
     eq("icône: svg brut précédé d'une déclaration XML ?", Icons.parse("<?xml version=\"1.0\"?>$svgRaw")?.kind, IconKind.SVG)
-    eq("icône: png base64", Icons.parse("data:image/png;base64,iVBORw0KGgo="), IconRef(IconKind.PNG, true, "iVBORw0KGgo="))
-    eq("icône: svg base64", Icons.parse("data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=")?.kind, IconKind.SVG)
-    eq("icône: base64 multiligne nettoyé", Icons.parse("data:image/png;base64,iVBO\nRw0K\nGgo=")?.data, "iVBORw0KGgo=")
-    eq("icône: préfixe insensible à la casse", Icons.parse("DATA:IMAGE/PNG;BASE64,AAAA")?.kind, IconKind.PNG)
+    val png1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC"
+    val svgB64 = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAxMCI+PGNpcmNsZSBjeD0iNSIgY3k9IjUiIHI9IjQiLz48L3N2Zz4="
+    eq("icône: png base64", Icons.parse("data:image/png;base64,$png1"), IconRef(IconKind.PNG, true, png1))
+    eq("icône: svg base64", Icons.parse("data:image/svg+xml;base64,$svgB64")?.kind, IconKind.SVG)
+    eq("icône: base64 multiligne nettoyé", Icons.parse("data:image/png;base64,${png1.chunked(12).joinToString("\n")}")?.data, png1)
+    eq("icône: préfixe insensible à la casse", Icons.parse("DATA:IMAGE/PNG;BASE64,$png1")?.kind, IconKind.PNG)
     eq("icône: texte quelconque refusé", Icons.parse("bonjour"), null)
     eq("icône: html non svg refusé", Icons.parse("<div>x</div>"), null)
     eq("icône: jpeg refusé", Icons.parse("data:image/jpeg;base64,AAAA"), null)
     eq("icône: base64 invalide refusé", Icons.parse("data:image/png;base64,@@@@"), null)
     eq("icône: base64 vide refusé", Icons.parse("data:image/png;base64,"), null)
+    eq("icône: png sans signature refusé", Icons.parse("data:image/png;base64,AAAA"), null)
+    eq("icône: svg sans dimensions refusé", Icons.parse("data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="), null)
+    eq("icône: svg avec script refusé", Icons.parse("<svg viewBox=\"0 0 1 1\"><script>alert(1)</script></svg>"), null)
     eq("icône: non-chaîne refusée", Icons.parse(42), null)
     eq("icône: null", Icons.parse(null), null)
     eq("icône: trop grosse refusée", Icons.parse("data:image/png;base64," + "A".repeat(Icons.MAX_CHARS)), null)
-    val bw = WidgetParser.parse(Json.parse("{\"type\":\"button\",\"label\":\"Ok\",\"icon\":\"data:image/png;base64,AAAA\"}") as Map<*, *>) as ButtonW
+    val bw = WidgetParser.parse(Json.parse("{\"type\":\"button\",\"label\":\"Ok\",\"icon\":\"data:image/png;base64,$png1\"}") as Map<*, *>) as ButtonW
     eq("icône: portée par le bouton", bw.icon?.kind, IconKind.PNG)
     val bw2 = WidgetParser.parse(Json.parse("{\"type\":\"button\",\"label\":\"Ok\",\"icon\":\"nimporte quoi\"}") as Map<*, *>) as ButtonW
     eq("icône invalide: le bouton reste affiché sans icône", bw2.icon to bw2.label, null to "Ok")
     run {
         val m = SessionModel(timeoutMs = 0, returnOnJson = true)
-        feedText(m, "\u001b]7770;{\"id\":\"d\",\"title\":\"T\",\"icon\":\"data:image/png;base64,AAAA\",\"widgets\":[{\"type\":\"text\",\"text\":\"a\"}]}\u0007")
+        feedText(m, "\u001b]7770;{\"id\":\"d\",\"title\":\"T\",\"icon\":\"data:image/png;base64,$png1\",\"widgets\":[{\"type\":\"text\",\"text\":\"a\"}]}\u0007")
         eq("icône d'écran: posée", m.snapshot().screens.first().icon?.kind, IconKind.PNG)
         feedText(m, "\u001b]7770;{\"id\":\"d\",\"mode\":\"append\",\"widgets\":[{\"type\":\"text\",\"text\":\"b\"}]}\u0007")
         eq("icône d'écran: conservée par un append sans icon", m.snapshot().screens.first().icon?.kind, IconKind.PNG)
@@ -392,6 +411,106 @@ fun main() {
         eq("exit: la sortie de l'application l'emporte dans un même lot", m.feed(c, c.size).exit, ExitKind.APP)
         val c2 = "texte simple".toCharArray()
         eq("exit: pas d'ordre résiduel au lot suivant", m.feed(c2, c2.size).exit, null)
+    }
+
+    // ---------- Lot B/C/D : framing, layout, état, tuxjson, événements, fichier ----------
+    run {
+        val p = StreamParser(maxPayload = 8)
+        val ev = merged(p.feed("\u001b]7770;${"é".repeat(5)}\u0007"))
+        check("overflow compté en octets UTF-8", ev.any { it is StreamEvent.Overflow && it.size == 10 }, "$ev")
+        val bad = merged(StreamParser().feed("\u001b]7770;{\"a\":1}\u001bBsortir"))
+        check("ESC brut => Invalid", bad.any { it is StreamEvent.Invalid }, "$bad")
+        check("ESC brut n'injecte pas de JSON", bad.none { it is StreamEvent.Block })
+    }
+
+    run {
+        val m = SessionModel(timeoutMs = 0, returnOnJson = true)
+        m.setViewport(600, 900) // sm
+        feedText(m, "\u001b]7770;${"""{"id":"l","layout":{"type":"grid","columns":{"xs":1,"md":2}},"widgets":[
+            {"type":"text","text":"A","order":2},
+            {"type":"text","text":"B","order":1},
+            {"type":"text","text":"C","show":"md"},
+            {"type":"text","text":"D","hide":"xs"},
+            {"type":"grid","columns":2,"children":[{"type":"text","text":"f1"},{"type":"text","text":"f2"}]},
+            {"type":"tabs","children":[{"type":"text","text":"onglet1","label":"un"},{"type":"text","text":"onglet2","label":"deux"}]}
+        ]}"""}""".trimIndent()}\u0007")
+        val s = m.snapshot().screens.first { it.id == "l" }
+        eq("columns breakpoint", s.layout.columnsAt("sm"), 1)
+        eq("columns md", s.layout.columnsAt("md"), 2)
+        val flat = Layout.flatten(s.widgets, "sm")
+        eq("ordre et show/hide", flat.filterIsInstance<TextW>().map { it.text }, listOf("B", "A", "f1", "f2", "onglet1"))
+        check("conteneur conservé dans docs", s.widgets.any { it is ContainerW && it.kind == "tabs" })
+        m.setViewport(800, 900) // md
+        val flat2 = Layout.flatten(m.snapshot().screens.first { it.id == "l" }.widgets, "md")
+        check("show md apparaît", flat2.any { it is TextW && it.text == "C" })
+        check("hide xs disparaît en md", flat2.none { it is TextW && it.text == "D" })
+    }
+
+    run {
+        val m = SessionModel(timeoutMs = 0, returnOnJson = true)
+        feedText(m, "\u001b]7770;${"""{"id":"c","state":{"n":0},"widgets":[
+            {"type":"text","id":"counter","text":"n = {{state.n}}"},
+            {"type":"button","id":"inc","label":"Plus"},
+            {"type":"text","text":"{{values.name}}"},
+            {"type":"input","id":"name","default":"Tux"}
+        ],"on":{"click":[{"match":"#inc","lang":"tuxjson","code":{
+            "state":{"n":"{{state.n + 1}}"},
+            "setWidget":{"counter":{"text":"n = {{state.n}}"}},
+            "emit":[{"name":"audit","data":{"widget":"#inc"}}],
+            "send":{"text":"echo done","newline":true}
+        }}]}}"""}""".trimIndent()}\u0007")
+        val before = m.snapshot().screens.first()
+        eq("interpolation état", before.widgets.filterIsInstance<TextW>().first().text, "n = 0")
+        m.syncValues("c", mapOf("name" to "Denis"))
+        check("interpolation valeurs", m.snapshot().screens.first().widgets.filterIsInstance<TextW>().any { it.text == "Denis" })
+        val replies = m.onButton("c", "inc")
+        check("handler tuxjson: emit", replies.any { it.contains("\"event\":\"custom\"") && it.contains("audit") }, "$replies")
+        check("handler tuxjson: send", replies.any { it.contains("echo done") }, "$replies")
+        check("handler tuxjson: état modifié", m.snapshot().screens.first().state["n"] == 1L)
+        eq("handler tuxjson: setWidget", m.snapshot().screens.first().widgets.filterIsInstance<TextW>().first().text, "n = 1")
+        check("pas de click après send", replies.none { it.contains("\"event\":\"click\"") })
+    }
+
+    run {
+        val m = SessionModel(timeoutMs = 0, returnOnJson = true)
+        feedText(m, "\u001b]7770;${"""{"id":"x","on":{"click":[
+            {"match":"#a","lang":"js","code":"ignoré"},
+            {"match":"#a","lang":"tuxjson","code":{"call":"log_click","preventDefault":true}}
+        ]},"scripts":{"tuxjson":{"log_click":{"emit":{"name":"audit","data":"ok"}}}},
+        "widgets":[{"type":"button","id":"a","label":"A"},{"type":"button","id":"b","label":"B","send":"ls"}]}"""}""".trimIndent()}\u0007")
+        val r1 = m.onButton("x", "a")
+        check("langue non supportée => error", r1.any { it.contains("\"event\":\"error\"") && it.contains("js") }, "$r1")
+        check("call tuxjson => custom", r1.any { it.contains("\"event\":\"custom\"") }, "$r1")
+        check("preventDefault annule click", r1.none { it.contains("\"event\":\"click\"") })
+        val r2 = m.onButton("x", "b")
+        check("bouton send sans handler => envoi brut", r2.any { it == "ls\n" }, "$r2")
+        val ch = m.commitValue("x", "nope", "v")
+        check("change inexistant ne crée pas de message", ch.isEmpty(), "$ch")
+        feedText(m, "\u001b]7770;${"""{"id":"x","mode":"update","widgets":[{"id":"a","label":"AA"}]}"""}""".trimIndent() + "\u0007")
+        eq("mode update garde l'ordre", (m.snapshot().screens.first().widgets[0] as ButtonW).label, "AA")
+    }
+
+    run {
+        val m = SessionModel(timeoutMs = 0, returnOnJson = true)
+        val doc = """{"id":"fichier","title":"Depuis fichier","widgets":[{"type":"text","text":"ok"}]}"""
+        val r = m.loadDocument(doc)
+        check("mode fichier => mount", r.replies.any { it.contains("\"event\":\"mount\"") }, "$r.replies")
+        eq("mode fichier => écran", m.snapshot().screens.first().id, "fichier")
+        val h = m.loadDocument("{id:'hjson',widgets:[]}", "hjson")
+        check("HJSON refusé avec diagnostic", h.replies.any { it.contains("\"event\":\"error\"") }, "$h.replies")
+        val j5 = m.loadDocument("{id:'j5',widgets:[{type:'text',text:'x',}],}", "json5")
+        check("fichier JSON5 accepté", m.snapshot().screens.any { it.id == "j5" }, "$j5.replies")
+        check("loadFile absent => diagnostic", m.loadFile("introuvable.tuxedo.json").replies.any { it.contains("\"event\":\"error\"") })
+    }
+
+    run {
+        val m = SessionModel(timeoutMs = 0, returnOnJson = true)
+        feedText(m, "\u001b]7770;${"""{"id":"ic","icon":"data:image/png;base64,$png1","widgets":[{"type":"text","text":"x"}]}"""}""".trimIndent() + "\u0007")
+        val before = m.snapshot().screens.first().icon
+        feedText(m, "\u001b]7770;${"""{"id":"ic","icon":"pas une image","mode":"append","widgets":[{"type":"text","text":"y"}]}"""}""".trimIndent() + "\u0007")
+        eq("icône invalide conservée sur update", m.snapshot().screens.first().icon, before)
+        feedText(m, "\u001b]7770;${"""{"id":"ic","icon":null,"mode":"append","widgets":[]}"""}""".trimIndent() + "\u0007")
+        eq("icon null retire l'icône", m.snapshot().screens.first().icon, null)
     }
 
     println("$checks vérifications, $failures échec(s)")

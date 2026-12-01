@@ -1,179 +1,119 @@
-# Protocole TuxedoSSH (version 1)
+# TuxedoSSH for Android — profil d’implémentation de TuxedoUI protocol v1
 
-TuxedoSSH est un client SSH qui affiche, en plus du terminal, des **interfaces décrites en JSON** par le serveur. Le serveur écrit des *blocs* dans la sortie normale de la session ; l'application les retire du flux, construit l'interface correspondante et renvoie les actions de l'utilisateur sous forme de lignes JSON.
+[English](PROTOCOL.md) · **Français**
 
-Tout ce qui n'est pas un bloc reste du texte de terminal ordinaire (couleurs ANSI comprises) et s'affiche dans l'onglet **Brut**.
+> **Spécification normative :** [TuxedoUI protocol — version 1](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.fr.md) ([English](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.md) · [Español](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.es.md)). Copie locale : `../00-TuxedoUIProtocol/PROTOCOL.fr.md`.
+>
+> Ce document est **non normatif**. Il décrit le sous-ensemble implémenté par TuxedoSSH for Android et indique, pour chaque point, la ou les sections de la référence sur lesquelles il se base. En cas de divergence, la spécification de référence prévaut.
 
-## 1. Encadrement d'un bloc
+Dans les termes de la référence (§0), TuxedoSSH for Android est un **moteur Tuxedo** : il analyse, valide, met en page de façon minimale, affiche et distribue les événements. Le script serveur qui émet les documents est le **requêteur**. Le transport implémenté est la liaison optionnelle sur flux de terminal (§1.1) ; le JSON strict est le format de base et l’entrée JSON5 est activable (§1.3).
 
+Le cœur correspond globalement au **niveau A (« Static »)** des [niveaux de conformité](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/README.md#conformance-levels) de la référence, avec les écarts listés en §8. Les niveaux B, C et D ne sont pas implémentés ni revendiqués.
+
+---
+
+## 1. Transport et encadrement (référence §§1, 1.1, 1.3)
+
+Les transports et encadrements décrits par la référence sont indicatifs et non exhaustifs : un implémenteur PEUT en spécifier un autre, à condition d’en documenter le fonctionnement et de préserver les formats de document et de réponse qu’il déclare (§1). TuxedoSSH for Android implémente une liaison : les documents sont des blocs OSC dans le flux de sortie SSH ; les réponses sont écrites sur l’entrée standard, une ligne par message. La vue **Brut** est un détail d’interface, pas une règle du protocole.
+
+```text
+ESC ] 7770 ; <payload> BEL          ESC = 0x1B, BEL = 0x07
+ESC ] 7770 ; <payload> ESC \        le terminateur « ST » est aussi accepté
 ```
-ESC ] 7770 ; <json> BEL            ESC = 0x1B, BEL = 0x07
-ESC ] 7770 ; <json> ESC \          terminateur « ST » accepté aussi
-```
 
-- C'est une séquence OSC (Operating System Command) : un terminal ordinaire qui ne la connaît pas l'ignore, donc un script qui émet des blocs reste utilisable dans un terminal classique.
-- `<json>` est **un objet JSON** (UTF-8). Il ne doit contenir **ni BEL ni ESC bruts** : en JSON valide ces caractères sont de toute façon écrits `\u0007` et `\u001b` (c'est ce que font `json.dumps` et `sm_esc`). Les retours à la ligne internes doivent être écrits `\n`.
-- Le format **JSON5** est accepté uniquement si l'utilisateur l'a activé, soit dans les réglages généraux, soit pour la connexion en cours (`Enable JSON5` > `Use general setting`). Le défaut reste le **JSON strict**. JSON5 autorise les commentaires `//` et `/* */`, les virgules finales, les clés non citées, les guillemets simples, les nombres hexadécimaux / signés / `.5`, `Infinity` et `NaN`, ainsi que les échappements étendus. Les commentaires ne doivent jamais contenir de BEL ni d'ESC bruts : ces octets terminent le bloc avant l'analyse.
-- Taille maximale d'un bloc : 1 Mo. Au-delà, il est ignoré et signalé dans l'onglet Brut.
-- Le flux peut être coupé n'importe où entre deux lectures : l'application recolle les morceaux.
-- Un bloc dont le JSON est invalide n'est pas perdu en silence : l'application affiche une carte « Bloc JSON invalide » (avec la cause et le début du texte fautif) et une ligne dans l'onglet Brut.
+- OSC (Operating System Command) est une séquence de contrôle de terminal générale ; `7770` est un identifiant propre à cette application pour cette liaison optionnelle, et non un format propre à un produit.
+- `<payload>` DOIT être un objet UTF-8 : JSON strict par défaut, ou JSON5 lorsqu’il est explicitement activé. Il NE DOIT PAS contenir de `BEL` ni d’`ESC` bruts ; en JSON ils s’écrivent `\u0007` et `\u001b`, les retours à la ligne `\n` (§1.1).
+- Taille maximale d’un bloc : **1 Mio** (actuellement comptée en caractères UTF-16 par cette implémentation). Au-delà, le bloc est ignoré et signalé comme diagnostic. Le flux peut être coupé n’importe où entre deux lectures : les morceaux sont recollés.
+- Les données de document invalides ne sont jamais perdues en silence : le moteur affiche une carte de diagnostic avec la cause et le début du texte fautif (§1.1).
+- **Le JSON strict est le format de données de base et le défaut, pour les documents comme pour les réponses** (§1.3). L’entrée JSON5 s’active dans les réglages généraux ou pour une connexion (`Use general setting` / `Enable JSON5` / `Strict JSON`). Elle accepte les commentaires, virgules finales, clés non citées, guillemets simples, nombres hexadécimaux / signés / commençant par un point, `Infinity`, `NaN` et les échappements étendus ; les échappements ES6 `\u{...}` sont refusés. Le HJSON n’est pas implémenté. Le dialecte activé est donc documenté explicitement, comme l’exige §1.3.
+- Les réponses sont des objets JSON stricts, un par ligne. Le moteur n’annonce pas `replyFormat` ; d’après §1.3 et §7, le défaut JSON strict s’applique.
 
-## 2. Contenu d'un bloc : l'écran
+## 2. Document (référence §§2.1, 2.2, 2.3)
 
 ```json
 {
   "v": 1,
+  "spec": "tuxedo-ui/1",
   "id": "menu",
   "title": "Menu principal",
   "mode": "replace",
   "reset": false,
-  "widgets": [ ... ]
+  "widgets": []
 }
 ```
 
-| Champ     | Défaut      | Rôle |
-|-----------|-------------|------|
-| `v`       | 1           | Version du protocole (informatif). |
-| `id`      | `"main"`    | Identifiant de l'écran. Un bloc avec un `id` déjà affiché **met à jour** cet écran. |
-| `title`   | —           | Titre de la carte. **Omis : le titre actuel est conservé**, en `replace` comme en `append`. `null` : retire le titre. |
-| `mode`    | `"replace"` | `replace` : remplace les éléments. `append` : ajoute à la suite. `clear` : supprime l'écran. |
-| `icon`    | —           | Icône affichée à gauche du titre de la carte (section 3, « Icônes »). **Omis : l'icône actuelle est conservée.** `null` : la retire. |
-| `reset`   | `false`     | `true` : oublie les valeurs déjà saisies dans les champs de cet écran. |
-| `widgets` | —           | Liste d'éléments (section 3). |
-| `ping`    | `false`     | `true` : l'application répond par `hello` (section 4). |
-| `exit`    | —           | Ordre de sortie, voir ci-dessous : `"session"` (ou `true`) ferme la session et revient à la liste des connexions ; `"app"` ferme aussi l'application. Toute autre valeur est ignorée. |
+`v` est informatif (§2.1). `spec` est l’identifiant optionnel de spécification défini en §2.1 : il PEUT être présent et est sinon ignoré comme tout champ inconnu. Les bibliothèques serveur de [`server/`](server/README.md) ne l’émettent pas encore.
 
-Remarques :
-- Les écrans s'affichent dans l'ordre de première apparition. Un **nouvel** écran fait défiler la vue jusqu'à lui ; la mise à jour d'un écran existant ne déplace pas la vue.
-- Les valeurs saisies sont conservées entre deux mises à jour d'un même écran tant que l'`id` des champs ne change pas. Elles sont effacées par `mode: "clear"` ou `reset: true`.
-- Un bloc sans `widgets` (par exemple `{"v":1,"ping":true}`) ne crée aucun écran.
-- **Ordre de sortie** : `{"v":1,"exit":"session"}` demande à l'application de fermer la session en cours et de revenir à la liste des connexions (comme le bouton *Fermer*), sans confirmation ; `{"v":1,"exit":"app"}` ferme en plus l'application. Émettez-le en dernier, juste avant la fin du script : la fermeture est immédiate et les blocs qui le suivraient sont perdus. Il peut accompagner un écran dans le même bloc, mais celui-ci disparaît aussitôt avec la session. Si plusieurs ordres arrivent dans un même lot de données, `"app"` l'emporte. Un bloc JSON invalide ne produit jamais d'ordre de sortie. Cet ordre ne vient que d'un serveur auquel l'utilisateur s'est volontairement connecté (même confiance que pour le reste du protocole) ; il ne peut fermer que TuxedoSSH lui-même.
-- Un bloc sans `widgets` est ignoré **même s'il porte un `title`** : pour changer ou retirer le titre sans toucher au contenu, envoyez `{"id":"x","title":null,"mode":"append","widgets":[]}`.
-- Un bloc qui est lui-même un élément (porte un `type` mais pas de `widgets`) est accepté comme écran à un seul élément. Attention : le champ `id` de ce bloc est alors lu comme **l'identifiant de l'écran**. Un élément qui a lui-même un `id` (`button`, `input`, `select`, `checkbox`) ne peut donc pas être envoyé seul sans changer le nom de l'écran : placez-le dans `widgets`.
-- Éléments inconnus : affichés en gris « (élément inconnu : …) », jamais d'erreur. Champs inconnus : ignorés. Une version future du protocole peut donc ajouter des éléments sans casser les anciennes applications.
+| Champ | État dans cette implémentation | Référence |
+|---|---|---|
+| `id` (défaut `"main"`) | Implémenté ; réutiliser un `id` met à jour l’écran | §2.1, §2.2 |
+| `title`, `icon` | Implémentés : absent = conserve, `null` = retire | §2.1, §2.3 |
+| `mode` | `replace`, `append`, `clear` implémentés (valeurs insensibles à la casse) ; `update` **non** implémenté | §2.1, §2.2 |
+| `reset` | Implémenté : oublie les valeurs déjà saisies | §2.1 |
+| `widgets` | Implémenté ; un élément utilisé comme racine du document est accepté comme écran à un seul élément | §2.2 |
+| `ping`, `exit` | Implémentés (`exit` : `true`/`"session"`/`"app"` ; `"app"` l’emporte dans un lot) | §2.1, §7 |
+| `layout`, `theme`, `state`, `on`, `scripts`, `meta` | Ignorés sans erreur, sans effet sur l’affichage | §2.1, §3, §5 |
+| champs inconnus | Ignorés (compatibilité ascendante) | §2.2 |
 
-## 3. Éléments
+Les écrans apparaissent dans l’ordre de première apparition ; un nouvel écran fait défiler la vue jusqu’à lui, une mise à jour non. Les valeurs saisies sont conservées tant que les `id` d’éléments ne changent pas, et effacées par `clear` ou `reset` (§2.2). Un bloc sans `widgets` ne crée aucun écran.
 
-Chaque élément est un objet avec un champ `type`.
+### Icônes (§2.3)
 
-### `text`
-```json
-{"type":"text","text":"Bonjour","style":"normal"}
-```
-`style` : `normal`, `title`, `subtitle`, `muted`, `error`, `success`, `warning`, `code` (police à chasse fixe, fond grisé).
+Le champ `icon` d’un écran ou d’un bouton accepte une URI de données PNG en base64, une URI de données SVG en base64 ou du SVG brut. L’image est affichée dans un carré (20 dp sur un bouton, 32 dp sur un titre ou une fenêtre de confirmation), en conservant les proportions ; un SVG a besoin d’un `viewBox` ou de `width`/`height`. Taille maximale : 200 000 caractères ; les PNG de plus de 4 millions de pixels sont refusés. Une icône illisible ne produit pas d’icône plutôt qu’une erreur ; les scripts SVG et les ressources externes ne sont pas chargés. Les bibliothèques serveur fournissent les fonctions `sm_icon_file` / `sm.icon_file` / `sm.iconFile`.
 
-### `divider`
-```json
-{"type":"divider"}
-```
+## 3. Éléments (référence §4)
 
-### `table`
-```json
-{"type":"table","columns":["Disque","Taille"],"rows":[["sda","1T"],["sdb",500]]}
-```
-Les cellules sont converties en texte (`null` → vide). Défilement horizontal si le tableau est large.
+Chaque élément est un objet avec un champ `type` ; les éléments inconnus sont affichés « (élément inconnu : …) » et ne provoquent jamais d’erreur (§2.2, §4). Types implémentés :
 
-### `kv` (paires libellé / valeur)
-```json
-{"type":"kv","items":{"Noyau":"6.18","Charge":"0.4"}}
-{"type":"kv","items":[["Noyau","6.18"],{"k":"Charge","v":"0.4"}]}
-```
+- `text` avec les styles `normal`, `title`, `subtitle`, `muted`, `error`, `success`, `warning`, `code` (§4) ;
+- `divider`, `table` (défilement horizontal, cellules `null` → vide), `kv` (forme objet ou liste) (§4) ;
+- `button` avec `label`, `id`, `style`, `send`, `newline`, `confirm`, `icon` (§4). Avec `send`, le texte est envoyé à la session et **aucun** `click` n’est émis ; les boutons consécutifs sont regroupés sur une ligne ;
+- `input` (`secret` masque la saisie, `numeric` ouvre le clavier numérique), `select` (options chaîne ou `{label, value}`), `checkbox`, `progress` (`value` de 0 à 1 ou `percent` de 0 à 100, indéterminé sans valeur) (§4). `secret: true` et `numeric: true` sont les synonymes définis en §4 ; le champ `kind` n’est pas encore lu.
 
-### `button`
-```json
-{"type":"button","label":"Redémarrer","id":"reboot","style":"danger","confirm":"Vraiment ?"}
-{"type":"button","label":"Disques","send":"lsblk","newline":true}
-```
-| Champ     | Défaut      | Rôle |
-|-----------|-------------|------|
-| `label`   | `id`        | Texte du bouton. |
-| `id`      | `label`     | Identifiant renvoyé dans l'événement `click`. |
-| `style`   | `primary`   | `primary`, `secondary`, `outline`, `danger`. |
-| `send`    | —           | **Si présent**, le bouton envoie ce texte tel quel à la session (suivi d'un `\n` si `newline` ≠ `false`) : le shell l'exécute comme une commande tapée. Aucun événement `click` n'est émis. |
-| `newline` | `true`      | Avec `send` : ajoute ou non l'Entrée finale. |
-| `confirm` | —           | `true` ou un message : demande une confirmation avant l'action. Avec `true`, le message par défaut est fourni par l'application, dans la langue de l'utilisateur. |
-| `icon`    | —           | Icône affichée avant le libellé, et dans la fenêtre de confirmation (voir « Icônes » ci-dessous). |
+Non implémentés : l’élément `image`, `table.dense`, `input.kind`, l’interpolation `{{state.key}}` / `{{values.key}}` (§4), ainsi que les champs de mise en page communs `span`, `order`, `show`, `hide`, `grow`, `class` (§3.3). Les conteneurs `row`, `column`, `grid`, `tabs` (§3.4) ne sont pas pris en charge : leurs enfants ne sont pas affichés.
 
-Les boutons consécutifs sont regroupés sur une même ligne (qui passe à la ligne suivante si nécessaire).
+## 4. Messages vers le requêteur (référence §7)
 
-#### Icônes (PNG et SVG)
+Chaque réponse est un objet terminé par `\n` sur le canal de retour ; le JSON strict s’applique puisqu’aucun `replyFormat` n’est annoncé (§1.3, §7).
 
-Le champ `icon` d'un `button` ou d'un écran est une chaîne, sous l'une de ces trois formes :
-
-| Forme | Exemple |
-|---|---|
-| PNG en base64 | `data:image/png;base64,iVBORw0KGgo…` |
-| SVG en base64 | `data:image/svg+xml;base64,PHN2ZyB4bWxucz0i…` |
-| SVG brut | `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">…</svg>` |
-
-Règles :
-- L'image est affichée dans un carré (20 dp sur un bouton, 32 dp sur un titre de carte ou une fenêtre de confirmation), proportions conservées ; un SVG a besoin d'une `viewBox` ou de `width` / `height` pour être mis à l'échelle. Les couleurs sont celles de l'image (pas de teinte appliquée).
-- Une icône est limitée à 200 000 caractères (base64 compris), et le bloc entier à 1 Mo : gardez les icônes petites, quelques Ko suffisent. Un PNG de plus de 4 millions de pixels est refusé.
-- Une icône invalide (autre type d'image, base64 incorrect, trop grosse, image illisible) est **ignorée sans erreur** : le bouton ou la carte s'affiche normalement, sans icône.
-- Les scripts SVG et les ressources externes ne sont pas exécutés ni chargés.
-- Les bibliothèques serveur fournissent `sm_icon_file` / `sm.icon_file` / `sm.iconFile`, qui lisent un `.png` ou un `.svg` et produisent la chaîne attendue.
-
-### `input` (champ de saisie)
-```json
-{"type":"input","id":"name","label":"Nom","default":"x","placeholder":"…","secret":false,"numeric":false}
-```
-`secret` masque la saisie ; `numeric` ouvre le clavier numérique. La valeur est envoyée avec les `click`.
-
-### `select` (liste de choix)
-```json
-{"type":"select","id":"mode","label":"Mode","options":["a",{"label":"Complet","value":"full"}],"default":"a"}
-```
-Une option est une chaîne ou `{label, value}`. Sans `default`, la première option est choisie.
-
-### `checkbox`
-```json
-{"type":"checkbox","id":"dry","label":"Simulation","default":true}
-```
-
-### `progress`
-```json
-{"type":"progress","label":"Copie","value":0.4,"text":"40 %"}
-{"type":"progress","label":"Attente"}
-```
-`value` de 0 à 1 (ou `percent` de 0 à 100). Sans valeur : barre indéterminée. Pour animer, ré-émettez l'écran avec la nouvelle valeur.
-
-## 4. Messages de l'application vers le serveur
-
-Chaque message est **une ligne JSON strict terminée par `\n`**, écrite sur l'entrée standard de la session. Le serveur la lit comme n'importe quelle ligne tapée au clavier. Même quand JSON5 est activé pour les blocs reçus, l'application n'écrit jamais de JSON5.
-
-### `hello` (réponse à `ping`)
 ```json
 {"event":"hello","app":"TuxedoSSH","protocol":1}
 ```
-Permet de savoir si l'application est présente : émettez `{"v":1,"ping":true}` puis attendez `hello` quelques secondes ; sans réponse, retombez sur une interface texte classique.
 
-### `click` (bouton sans `send`)
 ```json
-{"event":"click","screen":"form","button":"submit","values":{"name":"sauvegarde","mode":"fast","dry":true}}
+{"event":"click","screen":"form","button":"submit","values":{"name":"backup","mode":"fast","dry":true}}
 ```
-`values` contient, pour l'écran du bouton, la valeur courante de chaque `input` (chaîne), `select` (la `value` de l'option, chaîne) et `checkbox` (booléen) ayant un `id`.
 
-## 5. Bonnes pratiques côté serveur
+`hello` répond à `{"v":1,"ping":true}` et sert à détecter le moteur avant d’émettre des blocs (§7, §8). `click` porte la cible dans `button`, l’alias autorisé par §7 pour les événements `click`, et `values` contient la valeur courante de chaque `input`, `select` et `checkbox` ayant un `id` sur cet écran (§7). Aucun autre événement n’est émis pour l’instant : `change`, `custom`, `viewport` et `t` ne sont pas implémentés (§§5.1, 7). L’ordre `exit` est traité comme un champ de document (§2.1) et ferme la session ou l’application.
 
-1. **Désactivez l'écho** (`stty -echo`) pendant le dialogue, sinon les lignes JSON de l'application s'affichent aussi dans l'onglet Brut et dans l'historique du terminal. Rétablissez-le en sortant (`NoEcho` dans `tuxssh.py` s'en charge).
-2. **Détectez l'application** avec `ping`/`hello` plutôt que de supposer sa présence.
-3. **Ignorez les lignes qui ne sont pas du JSON** quand vous lisez l'entrée (l'utilisateur peut aussi taper dans l'onglet Brut).
-4. **Une carte par sujet** : utilisez des `id` stables et mettez à jour la carte plutôt que d'en créer une nouvelle à chaque fois.
-5. **Ne mettez pas de secret dans un bloc** : ils apparaissent dans l'onglet Brut.
+## 5. Bonnes pratiques côté requêteur (référence §8)
 
-## 6. Bascule automatique des onglets
+Les recommandations générales de §8 s’appliquent : détecter le moteur avec `ping`/`hello` plutôt que de supposer sa présence, utiliser des `id` stables et mettre à jour une carte par sujet, ne jamais mettre de secret dans un bloc et garder des icônes petites. Quand la liaison SSH de §1.1 est utilisée, deux points pratiques supplémentaires concernent le **script côté serveur** (pas le protocole) :
 
-- À la connexion, l'onglet **Interprété** est affiché.
-- Si aucun bloc JSON valide n'arrive (et si l'utilisateur ne fait rien) pendant le délai réglé dans *Réglages → Délai sans JSON* (10 s par défaut, `0` = jamais), l'application passe sur l'onglet **Brut**.
-- Dès qu'un bloc JSON valide arrive, elle revient sur l'onglet Interprété (désactivable dans les réglages).
-- Un choix manuel d'onglet, une saisie ou un clic relancent le délai.
+- désactiver l’écho du terminal pendant le dialogue évite que les lignes de réponse soient réaffichées dans le flux (`NoEcho` dans `tuxssh.py`, `sm_echo_off` dans `tuxssh.sh`) ;
+- un requêteur qui lit ce flux PEUT ignorer les lignes qui ne sont pas du JSON, puisque l’utilisateur peut aussi taper dans le terminal.
 
-## 7. Exemples serveur
+## 6. Comportement propre au client (hors spécification de référence)
 
-Le dossier [`server/`](server/) contient, en bash, Python et Node.js, une petite bibliothèque d'émission (`tuxssh.sh`, `tuxssh.py`, `tuxssh.js`) et les mêmes exemples dans chaque langage :
+- La vue **Interprétée** s’affiche à la connexion. Si aucun document valide n’arrive pendant le délai réglé (*Réglages → Délai sans JSON*, 10 s par défaut, `0` = jamais), le client passe à la vue **Brut** ; un document valide le ramène en vue Interprétée (désactivable). Une saisie manuelle relance le délai. C’est un choix d’interface, pas une règle du protocole.
+- Une session peut être relancée en tirant l’écran vers le bas ; une bannière propose **Reconnecter** à la fermeture de la session.
 
-- `salut.*` : un champ « prénom » et deux boutons ;
-- `monitor.*` : un moniteur système qui se met à jour ;
-- `demo_complete.*` : **tous les cas de ce document** (chaque élément et chacun de ses champs, les trois modes d'écran, `reset`, `ping`/`hello`, les deux terminateurs, JSON invalide, bloc trop gros, texte brut en couleur…).
+## 7. Exemples et harnais de conformité (référence §9)
 
-`tools/coverage.py` contrôle automatiquement, sur la sortie brute des trois `demo_complete`, que chacun des cas listés ici est bien émis (voir `tools/run_demos.sh`).
+Le dossier [`server/`](server/README.md) fournit des bibliothèques d’émission et de lecture en bash, Python et Node.js, avec les exemples `salut`, `monitor` et `demo_complete`, ainsi qu’un exemple JSON5 écrit à la main. Ces exemples illustrent **ce profil d’implémentation**, et non toutes les fonctionnalités de la spécification de référence ; ils sont fournis à titre indicatif.
+
+La référence §9 exige un harnais de conformité pour chaque niveau revendiqué. Ce dépôt fournit `tools/CoreSelfTest.kt`, `tools/Conformance.kt` avec `tools/scenarios/*.steps` et `tools/coverage.py` : ils vérifient les cas de ce profil (transport, JSON/JSON5, éléments, valeurs, icônes, `exit`) sur le vrai cœur du moteur. Ils n’exercent **pas** les fonctionnalités TuxedoUI listées comme non implémentées en §8.
+
+## 8. Écarts avec TuxedoUI protocol v1
+
+| Fonctionnalité absente ou partielle | Section de référence | Conséquence |
+|---|---|---|
+| `spec` non émis ; `hello` sans `spec`, `engine`, `replyFormat`, `languages` ni `viewport` | §2.1, §5.4, §7 | Interopérabilité limitée ; `languages` est un MUST en §5.4 |
+| `mode: "update"` retombe sur un remplacement complet | §2.2 | Un correctif peut silencieusement supprimer des éléments |
+| `layout`, points de rupture, `span`, ordre, visibilité, conteneurs | §3 | Aucune mise en page responsive (niveau B) |
+| `theme`, `state`, interpolation, `on`, `scripts`, API de contexte, hôtes de langages | §§2.1, 4, 5 | Aucun scripting (niveau C) |
+| Mode fichier et `mount`/`unmount` | §1.2 | Non pris en charge (niveau D) |
+| `image`, `input.kind`, `table.dense` | §4 | Affiché comme inconnu ou ignoré |
+| `change` et autres événements | §5.1, §7 | Seul `click` est émis |
+
+TuxedoUI protocol v1 est publié sous licence MIT ; son logo est Copyright © Denis LALANNE (voir le [`assets/README.md`](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/assets/README.md) de référence). Ce document et les exemples qu’il décrit sont fournis sous la même licence.

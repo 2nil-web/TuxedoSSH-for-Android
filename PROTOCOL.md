@@ -1,179 +1,119 @@
-# TuxedoSSH Protocol (version 1)
+# TuxedoSSH for Android — TuxedoUI protocol v1 implementation profile
 
-TuxedoSSH is an SSH client that displays **JSON-described interfaces** from the server in addition to the terminal. The server writes *blocks* to the session's normal output; the app removes them from the stream, builds the matching interface, and sends the user's actions back as JSON lines.
+**English** · [Français](PROTOCOL.fr.md)
 
-Everything that is not a block remains ordinary terminal text (including ANSI colors) and is displayed in the **Raw** tab.
+> **Normative specification:** [TuxedoUI protocol — version 1](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.md) ([Français](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.fr.md) · [Español](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/PROTOCOL.es.md)). Local copy: `../00-TuxedoUIProtocol/PROTOCOL.md`.
+>
+> This document is **not normative**. It describes the subset implemented by TuxedoSSH for Android and names, for each point, the section(s) of the reference it is based on. Where the two disagree, the reference specification prevails.
 
-## 1. Block framing
+In reference terms (§0), TuxedoSSH for Android is a **Tuxedo engine**: it parses, validates, lays out minimally, renders and dispatches events. The server-side script that emits documents is the **requester**. The implemented transport is the optional terminal-stream binding (§1.1); strict JSON is the base format and JSON5 input is opt-in (§1.3).
 
+The core corresponds broadly to **Level A (“Static”)** of the reference [conformance levels](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/README.md#conformance-levels), with the gaps listed in §8. Levels B, C and D are not implemented and are not claimed.
+
+---
+
+## 1. Transport and framing (reference §§1, 1.1, 1.3)
+
+The transports and framings described in the reference are indicative and not exhaustive: an implementer MAY specify another transport or framing, provided its operation is documented and the declared document and reply formats are preserved (§1). TuxedoSSH for Android implements one binding: documents are OSC blocks in the SSH output stream; replies are written to standard input as one line per message. The *Raw* view is a client UI detail, not part of the protocol.
+
+```text
+ESC ] 7770 ; <payload> BEL          ESC = 0x1B, BEL = 0x07
+ESC ] 7770 ; <payload> ESC \        the ST terminator is also accepted
 ```
-ESC ] 7770 ; <json> BEL            ESC = 0x1B, BEL = 0x07
-ESC ] 7770 ; <json> ESC \          the "ST" terminator is accepted too
-```
 
-- This is an OSC (Operating System Command) sequence: an ordinary terminal that does not recognize it ignores it, so a script emitting blocks remains usable in a regular terminal.
-- `<json>` is **a JSON object** (UTF-8). It must contain **no raw BEL or ESC**: in valid JSON these characters are written `\u0007` and `\u001b` anyway (this is what `json.dumps` and `sm_esc` do). Internal line breaks must be written `\n`.
-- The **JSON5** format is accepted only when the user enabled it, either in the general settings or for the current connection (`Enable JSON5` > `Use general setting`). The default remains **strict JSON**. JSON5 allows `//` and `/* */` comments, trailing commas, unquoted keys, single quotes, hexadecimal / signed / `.5` numbers, `Infinity` and `NaN`, as well as extended escapes. Comments must never contain raw BEL or ESC bytes: those bytes end the block before parsing.
-- Maximum block size: 1 MiB. Larger blocks are ignored and reported in the Raw tab.
-- The stream may be split anywhere between two reads: the app reassembles the pieces.
-- A block with invalid JSON is not silently lost: the app displays an "Invalid JSON block" card (with the cause and the beginning of the faulty text) and a line in the Raw tab.
+- OSC (Operating System Command) is a general terminal control sequence; `7770` is an application-specific identifier for this optional binding, not a product-specific format.
+- `<payload>` MUST be a UTF-8 object: strict JSON by default, or JSON5 when explicitly enabled. It MUST NOT contain raw `BEL` or `ESC`; in JSON these are `\u0007` and `\u001b`, and line breaks are `\n` (§1.1).
+- Maximum block size: **1 MiB** (currently counted in UTF-16 characters by this implementation). Oversized blocks are ignored and reported as a diagnostic. The stream may be split anywhere between two reads; fragments are reassembled.
+- Invalid document data is never silently dropped: the engine displays a diagnostic card with the cause and the beginning of the faulty text (§1.1).
+- **Strict JSON is the base data format and the default, for documents and replies** (§1.3). JSON5 input is enabled globally in **Settings** or for one connection (`Use general setting` / `Enable JSON5` / `Strict JSON`). It accepts comments, trailing commas, unquoted keys, single quotes, hexadecimal / signed / leading-dot numbers, `Infinity`, `NaN` and extended escapes; ES6 `\u{...}` escapes are rejected. HJSON is not implemented. The enabled dialect is therefore documented explicitly, as §1.3 requires.
+- Replies are strict JSON objects, one per line. The engine does not announce `replyFormat`; by §1.3 and §7 this means the strict JSON default applies.
 
-## 2. Block content: the screen
+## 2. Document (reference §§2.1, 2.2, 2.3)
 
 ```json
 {
   "v": 1,
+  "spec": "tuxedo-ui/1",
   "id": "menu",
   "title": "Main menu",
   "mode": "replace",
   "reset": false,
-  "widgets": [ ... ]
+  "widgets": []
 }
 ```
 
-| Field     | Default      | Role |
-|-----------|--------------|------|
-| `v`       | 1            | Protocol version (informational). |
-| `id`      | `"main"`     | Screen identifier. A block with an already displayed `id` **updates** that screen. |
-| `title`   | —            | Card title. **Omitted: the current title is kept**, in `replace` as well as in `append`. `null`: removes the title. |
-| `mode`    | `"replace"`  | `replace`: replaces the elements. `append`: appends to the end. `clear`: removes the screen. |
-| `icon`    | —            | Icon shown to the left of the card title (section 3, "Icons"). **Omitted: the current icon is kept.** `null`: removes it. |
-| `reset`   | `false`      | `true`: forget values already entered in this screen's fields. |
-| `widgets` | —            | List of widgets (section 3). |
-| `ping`    | `false`      | `true`: the app replies with `hello` (section 4). |
-| `exit`    | —            | Exit command, see below: `"session"` (or `true`) closes the session and returns to the connection list; `"app"` also closes the app. Any other value is ignored. |
+`v` is informational (§2.1). `spec` is the optional specification identifier defined in §2.1; it MAY be present and is otherwise ignored like any unknown field. The server libraries in [`server/`](server/README.md) do not emit it yet.
 
-Notes:
-- Screens are displayed in order of first appearance. A **new** screen scrolls the view to it; updating an existing screen does not move the view.
-- Entered values are kept across updates of the same screen as long as the widget `id`s do not change. They are cleared by `mode: "clear"` or `reset: true`.
-- A block without `widgets` (for example `{"v":1,"ping":true}`) creates no screen.
-- **Exit command**: `{"v":1,"exit":"session"}` asks the app to close the current session and return to the connection list (like the *Close* button), without confirmation; `{"v":1,"exit":"app"}` also closes the app. Send it last, just before the end of the script: closing is immediate and any following blocks are lost. It may accompany a screen in the same block, but that screen disappears immediately with the session. If several commands arrive in the same data batch, `"app"` wins. An invalid JSON block never produces an exit command. This command only comes from a server the user voluntarily connected to (the same trust as the rest of the protocol); it can close only TuxedoSSH itself.
-- A block without `widgets` is ignored **even if it has a `title`**: to change or remove the title without touching the content, send `{"id":"x","title":null,"mode":"append","widgets":[]}`.
-- A block that is itself a widget (has a `type` but no `widgets`) is accepted as a single-widget screen. Beware: the block's `id` field is then read as the **screen identifier**. A widget that has its own `id` (`button`, `input`, `select`, `checkbox`) cannot therefore be sent alone without renaming the screen: place it in `widgets`.
-- Unknown widgets: displayed in gray as "(unknown widget: …)", never an error. Unknown fields: ignored. A future protocol version can therefore add widgets without breaking older apps.
+| Field | Status in this implementation | Reference |
+|---|---|---|
+| `id` (default `"main"`) | Implemented; reusing an id updates the screen | §2.1, §2.2 |
+| `title`, `icon` | Implemented: omitted = keep, `null` = remove | §2.1, §2.3 |
+| `mode` | `replace`, `append`, `clear` implemented (values are case-insensitive); `update` is **not** implemented | §2.1, §2.2 |
+| `reset` | Implemented: clears previously entered values | §2.1 |
+| `widgets` | Implemented; a widget used as document root is accepted as a one-widget screen | §2.2 |
+| `ping`, `exit` | Implemented (`exit`: `true`/`"session"`/`"app"`; `"app"` wins in a batch) | §2.1, §7 |
+| `layout`, `theme`, `state`, `on`, `scripts`, `meta` | Ignored without error; no rendering effect | §2.1, §3, §5 |
+| unknown fields | Ignored (forward compatibility) | §2.2 |
 
-## 3. Widgets
+Screens appear in order of first appearance; a new screen scrolls to it, an update does not. Entered values are preserved while widget ids stay stable, and cleared by `clear` or `reset` (§2.2). A block without `widgets` creates no screen.
 
-Each widget is an object with a `type` field.
+### Icons (§2.3)
 
-### `text`
-```json
-{"type":"text","text":"Hello","style":"normal"}
-```
-`style`: `normal`, `title`, `subtitle`, `muted`, `error`, `success`, `warning`, `code` (monospaced font, shaded background).
+The `icon` field of a screen or button accepts a base64 PNG data URI, a base64 SVG data URI or raw SVG. The image is drawn in a square (20 dp on a button, 32 dp on a title or dialog), preserving aspect ratio; an SVG needs a `viewBox` or `width`/`height`. Maximum icon size: 200,000 characters; PNGs above 4 megapixels are rejected. Icons that cannot be decoded produce no icon rather than an error; SVG scripts and external resources are not loaded. The server libraries provide `sm_icon_file` / `sm.icon_file` / `sm.iconFile` helpers.
 
-### `divider`
-```json
-{"type":"divider"}
-```
+## 3. Widgets (reference §4)
 
-### `table`
-```json
-{"type":"table","columns":["Disk","Size"],"rows":[["sda","1T"],["sdb",500]]}
-```
-Cells are converted to text (`null` → empty). Horizontal scrolling when the table is wide.
+Each widget is an object with a `type`; unknown widgets are shown as “(unknown widget: …)” and never cause an error (§2.2, §4). Implemented types:
 
-### `kv` (label / value pairs)
-```json
-{"type":"kv","items":{"Kernel":"6.18","Load":"0.4"}}
-{"type":"kv","items":[["Kernel","6.18"],{"k":"Load","v":"0.4"}]}
-```
+- `text` with styles `normal`, `title`, `subtitle`, `muted`, `error`, `success`, `warning`, `code` (§4);
+- `divider`, `table` (horizontal scrolling, `null` cells → empty), `kv` (object or list form) (§4);
+- `button` with `label`, `id`, `style`, `send`, `newline`, `confirm`, `icon` (§4). With `send`, the text is written to the session and **no** `click` is emitted; consecutive buttons are grouped on one line;
+- `input` (`secret` masks the entry, `numeric` opens the numeric keypad), `select` (string or `{label, value}` options), `checkbox`, `progress` (`value` 0–1 or `percent` 0–100, indeterminate without a value) (§4). `secret: true` and `numeric: true` are the synonyms defined in §4; the newer `kind` field is not read yet.
 
-### `button`
-```json
-{"type":"button","label":"Reboot","id":"reboot","style":"danger","confirm":"Really?"}
-{"type":"button","label":"Disks","send":"lsblk","newline":true}
-```
-| Field     | Default      | Role |
-|-----------|--------------|------|
-| `label`   | `id`         | Button text. |
-| `id`      | `label`      | Identifier returned in the `click` event. |
-| `style`   | `primary`    | `primary`, `secondary`, `outline`, `danger`. |
-| `send`    | —            | **When present**, the button sends this text as-is to the session (followed by `\n` if `newline` is not `false`): the shell executes it like a typed command. No `click` event is emitted. |
-| `newline` | `true`       | With `send`: whether to append a final Enter. |
-| `confirm` | —            | `true` or a message: asks for confirmation before the action. With `true`, the default message is provided by the app, in the user's language. |
-| `icon`    | —            | Icon shown before the label, and in the confirmation dialog (see "Icons" below). |
+Not implemented: the `image` widget, `table.dense`, `input.kind`, `{{state.key}}` / `{{values.key}}` interpolation (§4), and the common layout fields `span`, `order`, `show`, `hide`, `grow`, `class` (§3.3). Containers `row`, `column`, `grid`, `tabs` (§3.4) are not supported: their children are not rendered.
 
-Consecutive buttons are grouped on the same line (wrapping to the next line if needed).
+## 4. Messages to the requester (reference §7)
 
-#### Icons (PNG and SVG)
+Each reply is one object terminated by `\n` on the return channel; strict JSON applies because no `replyFormat` is declared (§1.3, §7).
 
-The `icon` field of a `button` or a screen is a string in one of these three forms:
-
-| Form | Example |
-|---|---|
-| Base64 PNG | `data:image/png;base64,iVBORw0KGgo…` |
-| Base64 SVG | `data:image/svg+xml;base64,PHN2ZyB4bWxucz0i…` |
-| Raw SVG | `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">…</svg>` |
-
-Rules:
-- The image is drawn in a square (20 dp on a button, 32 dp on a card title or a confirmation dialog), preserving aspect ratio; an SVG needs a `viewBox` or `width` / `height` to be scaled. Colors come from the image (no tint is applied).
-- An icon is limited to 200,000 characters (including base64), and the whole block to 1 MiB: keep icons small, a few kilobytes are enough. A PNG larger than 4 million pixels is rejected.
-- An invalid icon (other image type, bad base64, too large, unreadable image) is **ignored without an error**: the button or card displays normally, without an icon.
-- SVG scripts and external resources are neither executed nor loaded.
-- Server libraries provide `sm_icon_file` / `sm.icon_file` / `sm.iconFile`, which read a `.png` or `.svg` file and produce the expected string.
-
-### `input` (text field)
-```json
-{"type":"input","id":"name","label":"Name","default":"x","placeholder":"…","secret":false,"numeric":false}
-```
-`secret` masks the input; `numeric` opens the numeric keypad. The value is sent with `click` events.
-
-### `select` (choice list)
-```json
-{"type":"select","id":"mode","label":"Mode","options":["a",{"label":"Full","value":"full"}],"default":"a"}
-```
-An option is a string or `{label, value}`. Without `default`, the first option is selected.
-
-### `checkbox`
-```json
-{"type":"checkbox","id":"dry","label":"Dry run","default":true}
-```
-
-### `progress`
-```json
-{"type":"progress","label":"Copy","value":0.4,"text":"40%"}
-{"type":"progress","label":"Waiting"}
-```
-`value` from 0 to 1 (or `percent` from 0 to 100). Without a value: indeterminate bar. To animate it, re-emit the screen with the new value.
-
-## 4. Messages from the app to the server
-
-Each message is **one strict JSON line terminated by `\n`**, written to the session's standard input. The server reads it like any line typed at the keyboard. Even when JSON5 is enabled for received blocks, the app never writes JSON5.
-
-### `hello` (reply to `ping`)
 ```json
 {"event":"hello","app":"TuxedoSSH","protocol":1}
 ```
-Used to detect whether the app is present: emit `{"v":1,"ping":true}` then wait a few seconds for `hello`; with no reply, fall back to a conventional text interface.
 
-### `click` (button without `send`)
 ```json
 {"event":"click","screen":"form","button":"submit","values":{"name":"backup","mode":"fast","dry":true}}
 ```
-`values` contains, for the button's screen, the current value of each `input` (string), `select` (the option's `value`, string) and `checkbox` (boolean) that has an `id`.
 
-## 5. Server-side best practices
+`hello` is the reply to `{"v":1,"ping":true}` and is used to detect the engine before emitting blocks (§7, §8). `click` carries the target as `button`, the alias permitted by §7 for click events, and `values` holds the current value of every `input`, `select` and `checkbox` with an `id` on that screen (§7). No other event is emitted yet; `change`, `custom`, `viewport` and `t` are not implemented (§§5.1, 7). The `exit` command is handled as a document field (§2.1) and closes the session or the app.
 
-1. **Disable echo** (`stty -echo`) during the dialog, otherwise the app's JSON lines also appear in the Raw tab and in terminal history. Restore it on exit (`NoEcho` in `tuxssh.py` does this).
-2. **Detect the app** with `ping`/`hello` rather than assuming it is present.
-3. **Ignore lines that are not JSON** when reading input (the user may also type in the Raw tab).
-4. **One card per subject**: use stable `id`s and update the card instead of creating a new one every time.
-5. **Do not put secrets in a block**: they appear in the Raw tab.
+## 5. Requester-side practices (reference §8)
 
-## 6. Automatic tab switching
+The general recommendations of §8 apply: detect the engine with `ping`/`hello` instead of assuming it is present, use stable ids and update one card per subject, never put secrets in a block, and keep icons small. When the SSH terminal binding of §1.1 is used, two additional practical points apply to the *server-side script* (not to the protocol):
 
-- On connection, the **Interpreted** tab is shown.
-- If no valid JSON block arrives (and the user does nothing) for the delay set in *Settings → No-JSON delay* (10 s by default, `0` = never), the app switches to the **Raw** tab.
-- As soon as a valid JSON block arrives, it switches back to the Interpreted tab (can be disabled in settings).
-- A manual tab choice, typing or a click restarts the delay.
+- disabling terminal echo during the dialogue prevents reply lines from being echoed into the terminal stream (`NoEcho` in `tuxssh.py`, `sm_echo_off` in `tuxssh.sh`);
+- a requester reading that stream MAY ignore lines that are not JSON, since the user may also type in the terminal.
 
-## 7. Server examples
+## 6. Client-specific behaviour (outside the reference specification)
 
-The [`server/`](server/) folder contains a small emitting library (`tuxssh.sh`, `tuxssh.py`, `tuxssh.js`) in bash, Python and Node.js, and the same examples in each language:
+- The *Interpreted* view is shown on connection. If no valid document arrives for the configured delay (*Settings → No-JSON delay*, 10 s by default, `0` = never), the client switches to the *Raw* view; a valid document switches it back (can be disabled). Manual input restarts the delay. This is a UI choice, not a protocol rule.
+- A session can be restarted by pulling the session screen down; a banner offers *Reconnect* when the session ends.
 
-- `salut.*`: a "first name" field and two buttons;
-- `monitor.*`: a system monitor that updates;
-- `demo_complete.*`: **every case in this document** (each widget and each of its fields, the three screen modes, `reset`, `ping`/`hello`, both terminators, invalid JSON, oversized block, colored raw text…).
+## 7. Examples and conformance harness (reference §9)
 
-`tools/coverage.py` automatically checks, on the raw output of the three `demo_complete` scripts, that every case listed here is emitted (see `tools/run_demos.sh`).
+The [`server/`](server/README.md) folder provides emitting/reading libraries in bash, Python and Node.js, with `salut`, `monitor` and `demo_complete` examples, plus a hand-written JSON5 example. These examples illustrate **this implementation profile**, not every feature of the reference specification; they are provided for illustration only.
+
+Reference §9 requires a conformance harness for each conformance level an implementation claims. This repository provides `tools/CoreSelfTest.kt`, `tools/Conformance.kt` with `tools/scenarios/*.steps`, and `tools/coverage.py`; they check the cases of this profile (transport, JSON/JSON5, widgets, values, icons, `exit`) against the real engine core. They do **not** exercise the TuxedoUI features listed as unimplemented in §8.
+
+## 8. Gaps with respect to TuxedoUI protocol v1
+
+| Missing or partial feature | Reference section | Consequence |
+|---|---|---|
+| `spec` not emitted; `hello` has no `spec`, `engine`, `replyFormat`, `languages` or `viewport` | §2.1, §5.4, §7 | Interoperability limited; `languages` is a MUST in §5.4 |
+| `mode: "update"` falls back to a full replacement | §2.2 | A patch can silently discard widgets |
+| `layout`, breakpoints, spans, ordering, visibility, containers | §3 | No responsive layout (Level B) |
+| `theme`, `state`, interpolation, `on`, `scripts`, context API, language hosts | §§2.1, 4, 5 | No scripting (Level C) |
+| File mode and `mount`/`unmount` | §1.2 | Not supported (Level D) |
+| `image`, `input.kind`, `table.dense` | §4 | Rendered as unknown or ignored |
+| `change` and other events | §5.1, §7 | Only `click` is emitted |
+
+TuxedoUI protocol v1 is released under the MIT licence; its logo is Copyright © Denis LALANNE (see the reference [`assets/README.md`](https://github.com/2nil-web/TuxedoUIProtocol/blob/master/assets/README.md)). This document and the examples it describes are provided under the same licence.

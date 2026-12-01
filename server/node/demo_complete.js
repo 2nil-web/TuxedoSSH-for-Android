@@ -5,7 +5,7 @@
  * À lancer dans une session ouverte depuis l'application TuxedoSSH :   node demo_complete.js
  * (ou comme « Commande à lancer » de la connexion : node ~/tuxssh/demo_complete.js)
  *
- * Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Icônes · Boutons « send »
+ * Pages :  Éléments · Formulaire · Modes d'écran · Progression · Cas limites · Protocole v1 · Icônes · Boutons « send »
  */
 const path = require('path');
 const sm = require('./tuxssh');
@@ -29,6 +29,7 @@ function menu() {
     sm.button("Modes d'écran", { id: 'log', style: 'secondary' }),
     sm.button('Progression', { id: 'progress', style: 'secondary' }),
     sm.button('Cas limites', { id: 'limits', style: 'secondary' }),
+    sm.button('Protocole v1 (layout, tuxjson)', { id: 'v1', style: 'secondary' }),
     sm.button('Icônes PNG / SVG', { id: 'icons', style: 'secondary' }),
     sm.button('Boutons send', { id: 'send', style: 'outline' }),
     sm.button('Quitter la session (exit)', { id: 'exit_session', style: 'outline', confirm: 'Fermer la session depuis le serveur ?' }),
@@ -119,6 +120,40 @@ function pageLimits() {
     sm.button('Ping', { id: 'ping', style: 'secondary' }),
     sm.button('Fermer', { id: 'close:limits', style: 'outline' }),
   ], { title: 'Cas limites' });
+}
+
+function pageV1() {
+  // Protocole v1 : layout/theme/state/on/scripts, interpolation, tuxjson, mode update.
+  sm.emit({
+    v: 1, id: 'v1', title: 'Protocole v1', mode: 'replace',
+    layout: { type: 'grid', columns: { xs: 1, md: 2 } }, theme: { accent: '#E53935' },
+    state: { n: 0 },
+    scripts: { tuxjson: { inc: {
+      state: { n: '{{state.n + 1}}' },
+      setWidget: { counter: { text: 'Compteur : {{state.n}}' } },
+    } } },
+    on: { click: [
+      { match: '#v1_inc', lang: 'tuxjson', code: { call: 'inc' } },
+      { match: '#v1_patch', lang: 'tuxjson', code: { update: {
+        v1: { mode: 'update', widgets: [
+          { id: 'counter', text: 'Patch appliqué. Compteur : {{state.n}}' },
+        ] },
+      } } },
+    ] },
+    widgets: [
+      { type: 'text', id: 'counter', text: 'Compteur : {{state.n}}', span: 2, order: 1 },
+      { type: 'image', src: sm.iconFile(path.join(ICONS, 'bell.svg')), width: 32, alt: 'Pastèque' },
+      { ...sm.table(['Table dense'], [['oui']]), dense: true, class: 'compact' },
+      { type: 'input', id: 'who', kind: 'text', label: 'Nom', default: 'Tux', show: 'xs' },
+      { type: 'row', children: [sm.text('rangée')] },
+      { type: 'column', children: [sm.text('colonne')] },
+      { type: 'grid', columns: 2, children: [sm.text('case')] },
+      { type: 'tabs', children: [{ ...sm.text('onglet'), label: 'Un' }] },
+      sm.button('Incrémenter (tuxjson)', { id: 'v1_inc' }),
+      sm.button('Mettre à jour (tuxjson)', { id: 'v1_patch', style: 'secondary' }),
+      sm.button('Fermer', { id: 'close:v1', style: 'outline' }),
+    ],
+  });
 }
 
 function pageIcons() {
@@ -225,6 +260,8 @@ async function main() {
     else if (b === 'log') { logCount = 0; pageLog('Journal vide.'); }
     else if (b === 'progress') await pageProgress();
     else if (b === 'limits') pageLimits();
+    else if (b === 'v1') pageV1();
+    else if (b === 'v1_inc' || b === 'v1_patch') { /* handlers tuxjson côté client : aucun click envoyé */ }
     else if (b === 'icons') pageIcons();
     else if (b === 'icon_remove') {
       // « icon »: null retire l'icône de la carte ; comme pour title, le bloc doit comporter « widgets »
@@ -249,7 +286,7 @@ async function main() {
       return 0;
     }
     else if (b === 'quit') {
-      for (const id of ['menu', 'widgets', 'form', 'result', 'log', 'progress', 'limits', 'unicode', 'icons', 'main', 'shell']) sm.clear(id);
+      for (const id of ['menu', 'widgets', 'form', 'result', 'log', 'progress', 'limits', 'v1', 'unicode', 'icons', 'main', 'shell']) sm.clear(id);
       console.log('Au revoir.');
       return 0;
     }
